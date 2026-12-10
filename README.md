@@ -121,3 +121,21 @@ puede descifrar nada, y el build verifica que no haya material docente en claro.
   docente (ver `herramientas/test_correccion.js`).
 - Recargar conserva respuestas, orden de opciones y tiempo restante; el envío no se duplica.
 - Sin coincidencias de la clave en `docs/`.
+
+## Nota: purgar un archivo del historial público sin permiso de borrado
+
+Si alguna vez se publica por error un archivo con material docente (por ejemplo un fixture con las
+respuestas) y la cuenta no tiene el permiso `delete_repo`, se puede cerrar igual sin borrar el repo:
+
+```bash
+# 1. el repo con la fuga se renombra y se vuelve privado (deja de ser visible y de servir Pages)
+gh api -X PATCH repos/wsf/<repo> -f name=<repo>-viejo
+gh repo edit wsf/<repo>-viejo --visibility private --accept-visibility-change-consequences
+# 2. se crea de nuevo el repo con el nombre original y se sube la historia limpia
+gh repo create wsf/<repo> --public
+git remote set-url origin https://github.com/wsf/<repo>.git && git push -u origin main
+# 3. se reactiva Pages
+gh api -X POST repos/wsf/<repo>/pages -f "source[branch]=main" -f "source[path]=/docs"
+```
+
+Verificación: `curl` sin autenticación al contenido del commit viejo debe devolver **404**.
