@@ -34,6 +34,12 @@ def cargar_examen() -> dict:
     return json.loads(texto[inicio:].split("=", 1)[1].strip().rstrip(";"))
 
 
+def etiqueta_clase(clase: str) -> str:
+    """`Clase 1` ya viene con la palabra: no repetirla (`Clase Clase 1`)."""
+    c = (clase or "").strip()
+    return c if c.lower().startswith("clase") else f"Clase {c}"
+
+
 def main() -> int:
     ex = cargar_examen()
     meta, cfg, campos = ex["meta"], ex["config"], ex["campos"]
@@ -51,7 +57,7 @@ def main() -> int:
     ]
     for p in parte_a:
         lineas += [f"## {p['id']}",
-                   f"**Tema:** {p['tema']} · **Clase {p['clase']}**" + (f" · {p['extra']}" if p.get("extra") else ""),
+                   f"**Tema:** {p['tema']} · **{etiqueta_clase(p['clase'])}**" + (f" · {p['extra']}" if p.get("extra") else ""),
                    "", p["enunciado"], ""]
         for op in p["opciones"]:
             lineas.append(f"- {op['id'].split('-')[-1]}. {op['texto']}")
@@ -77,7 +83,7 @@ def main() -> int:
     for paso in parte_b["pasos"]:
         lineas += [
             f"## Paso {paso['id']} · {paso['titulo']} ({paso['puntos']} puntos)",
-            f"**Temas:** {paso['temas']} · **Clase {paso['clase']}**" +
+            f"**Temas:** {paso['temas']} · **{etiqueta_clase(paso['clase'])}**" +
             (f" · {paso['extra']}" if paso.get("extra") else ""),
             "",
         ]
