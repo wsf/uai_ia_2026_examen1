@@ -51,9 +51,22 @@ cd docs && python3 -m http.server 8799    # http://localhost:8799/
 Para dejar el navegador limpio entre alumnos (equipos compartidos):
 `http://localhost:8799/?reiniciar=1` (también sirve en el sitio publicado).
 
+## Toma por Telegram
+
+El examen también se rinde por el bot (`@uai2026_asartorio_bot`), con la clave de acceso **`IA2026`**
+(la genérica `UAI2026IR` muestra el menú con las dos mesas). El flujo y el formato de entrega están en
+la skill `examen-ia-mesa1`; las referencias que lee el bot se regeneran con:
+
+```bash
+python3 herramientas/gen_referencias_bot.py    # → skills/examen-ia-mesa1/references/*.md
+```
+
+La entrega que produce el bot tiene el mismo formato que la de la web, así que se corrige con la
+misma herramienta docente.
+
 ## Corrección
 
-1. El alumno entrega y descarga `entrega-<legajo>-<intento>.json`.
+1. El alumno entrega y descarga `entrega-<legajo>-<intento>.json` (o el bot se lo manda al profesor).
 2. El profesor abre `docente/docente.html` (local, sin servidor), escribe la clave docente y carga
    ese archivo.
 3. La herramienta corrige sola la Parte A (40) y los campos automáticos de la Parte B (15) = **55**,
