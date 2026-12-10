@@ -544,6 +544,7 @@
     else if (p.tipo === "A") html = vistaA(p.i);
     else if (p.tipo === "B") html = vistaB(p.i);
     else if (p.tipo === "resumen") html = vistaResumen();
+    else if (p.tipo === "correccion") html = vistaCorreccion();
     else html = vistaComprobante();
     cont.innerHTML = html;
     conectar(cont);
@@ -787,6 +788,13 @@
       });
     });
 
+    var btnCompleta = raiz.querySelector("#btn-correccion-completa");
+    if (btnCompleta) btnCompleta.addEventListener("click", abrirCorreccionCompleta);
+    var btnVolver = raiz.querySelector("#btn-volver-examen");
+    if (btnVolver) btnVolver.addEventListener("click", function () {
+      ir(estado.entregado ? pantallaComprobante : pantallaResumen);
+    });
+
     raiz.querySelectorAll("[data-marcar]").forEach(function (b) {
       b.addEventListener("click", function () {
         var id = b.getAttribute("data-marcar");
@@ -896,7 +904,7 @@
 
   function ir(n) {
     if (n < 0 || n >= pantallas.length) return;
-    if (estado.entregado && n !== pantallaComprobante) {
+    if (estado.entregado && n !== pantallaComprobante && n !== pantallaCorreccion) {
       avisar("El examen ya fue entregado.");
       return;
     }
@@ -908,12 +916,14 @@
   function actualizarNavegacion() {
     var p = pantallas[estado.pantalla];
     document.getElementById("btn-anterior").disabled = estado.pantalla === 0;
-    document.getElementById("btn-siguiente").disabled = estado.pantalla >= pantallas.length - 1 || estado.entregado;
+    document.getElementById("btn-siguiente").disabled = estado.pantalla >= pantallas.length - 1 ||
+      estado.entregado || p.tipo === "correccion";
     var medio = document.getElementById("navegacion-medio");
     if (p.tipo === "datos") medio.textContent = "Datos del alumno";
     else if (p.tipo === "A") medio.textContent = "Parte A · pregunta " + (p.i + 1) + " de " + EX.parteA.length;
     else if (p.tipo === "B") medio.textContent = "Parte B · paso " + EX.parteB.pasos[p.i].id + " (" + (p.i + 1) + " de " + EX.parteB.pasos.length + ")";
     else if (p.tipo === "resumen") medio.textContent = "Resumen y entrega";
+    else if (p.tipo === "correccion") medio.textContent = "Corrección del intento (clave docente)";
     else medio.textContent = "Comprobante";
   }
 
@@ -1040,6 +1050,209 @@
     el._t = setTimeout(function () { el.classList.remove("visible"); }, 4200);
   }
 
+  /* ---------------------------------------------------------- corrección con clave docente */
+
+  var payload = null;              // bloque docente descifrado (sólo en memoria)
+  var claveUsada = "";
+  var pantallaCorreccion = -1;
+
+  function b64aBytes(b64) {
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  function sinAcentos(s) {
+    return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function norm(s) {
+    return sinAcentos(s).toLowerCase().replace(/["'`´”“«»]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function aNumero(s) {
+    var t = String(s == null ? "" : s).replace(/\s|%/g, "");
+    if (!t) return null;
+    if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    else t = t.replace(",", ".");
+    var n = parseFloat(t);
+    return isNaN(n) ? null : n;
+  }
+
+  function descifrar(clave) {
+    return fetch("correccion-cifrada.json").then(function (r) { return r.json(); }).then(function (blob) {
+      var enc = new TextEncoder();
+      return crypto.subtle.importKey("raw", enc.encode(clave), "PBKDF2", false, ["deriveKey"])
+        .then(function (base) {
+          return crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: b64aBytes(blob.kdf.salt), iterations: blob.kdf.iteraciones, hash: "SHA-256" },
+            base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        })
+        .then(function (k) {
+          // WebCrypto espera el tag de autenticación al final del criptograma.
+          var ct = b64aBytes(blob.datos), tag = b64aBytes(blob.cifrado.tag);
+          var juntos = new Uint8Array(ct.length + tag.length);
+          juntos.set(ct, 0);
+          juntos.set(tag, ct.length);
+          return crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: b64aBytes(blob.cifrado.iv), tagLength: 128 }, k, juntos);
+        })
+        .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+    });
+  }
+
+  function coincideAuto(spec, valor) {
+    if (vacio(valor)) return false;
+    if (spec.acepta) {
+      return spec.acepta.some(function (a) { return norm(a) === norm(valor); });
+    }
+    if (spec.numero !== undefined) return aNumero(valor) === spec.numero;
+    if (spec.valores) {
+      return spec.valores.some(function (v) {
+        if (typeof v === "number") return aNumero(valor) === v;
+        var txt = String(v);
+        if (txt.endsWith("%")) {
+          var pct = parseFloat(txt);
+          var n = aNumero(valor);
+          return n !== null && (Math.abs(n - pct) < 1e-9 || Math.abs(n * 100 - pct) < 1e-9);
+        }
+        return norm(v) === norm(valor);
+      });
+    }
+    if (spec.orden) {
+      var arr = Array.isArray(valor) ? valor
+        : String(valor).split(/[;,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (arr.length !== spec.orden.length) return false;
+      return spec.orden.every(function (x, i) { return norm(x) === norm(arr[i]); });
+    }
+    if (spec.conjunto) {
+      var partes = (Array.isArray(valor) ? valor : String(valor).split(/[;,\n]/)).map(norm).filter(Boolean);
+      var esp = spec.conjunto.map(norm);
+      return esp.length === partes.length && esp.every(function (x) { return partes.indexOf(x) >= 0; });
+    }
+    return false;
+  }
+
+  function corregir() {
+    var r = estado.respuestas;
+    var claveA = (payload.parte_a || {}).clave || {};
+    var porPregunta = Number((payload.parte_a || {}).puntos_por_pregunta) || 2;
+    var parteA = EX.parteA.map(function (p) {
+      var correcta = claveA[p.id] || "";
+      var dada = String(r[p.id] || "");
+      var letraDada = dada.split("-").pop();
+      return {
+        id: p.id, tema: p.tema, clase: p.clase,
+        dada: dada, letraDada: letraDada, correcta: correcta,
+        ok: !!correcta && letraDada === correcta,
+        fundamento: (payload.fundamentos || {})[p.id] || null
+      };
+    });
+    var autoB = [];
+    Object.keys(payload.parte_b_automatica || {}).forEach(function (id) {
+      var spec = payload.parte_b_automatica[id];
+      autoB.push({
+        id: id, puntos: spec.puntos,
+        valor: r[id], ok: coincideAuto(spec, r[id]),
+        esperado: spec.acepta ? spec.acepta.join(" / ")
+          : (spec.numero !== undefined ? String(spec.numero)
+            : (spec.valores ? spec.valores.join(" / ")
+              : (spec.orden ? spec.orden.join(" → ") : (spec.conjunto ? spec.conjunto.join(", ") : ""))))
+      });
+    });
+    var acA = parteA.filter(function (p) { return p.ok; }).length;
+    var ptA = Math.round(acA * porPregunta * 100) / 100;
+    var acB = autoB.filter(function (x) { return x.ok; }).length;
+    var ptB = Math.round(autoB.reduce(function (s, x) { return s + (x.ok ? x.puntos : 0); }, 0) * 100) / 100;
+    return { parteA: parteA, autoB: autoB, ptA: ptA, ptB: ptB, total: Math.round((ptA + ptB) * 100) / 100 };
+  }
+
+  function vistaCorreccion() {
+    var c = corregir();
+    var html = "<h2>Corrección del intento</h2>";
+    html += "<div class='resumen-bloque'><p><strong>Alumno:</strong> " + (esc(estado.alumno.apellido_nombre) || "—") +
+      " · Legajo " + (esc(estado.alumno.legajo) || "—") + " · Comisión " + (esc(estado.alumno.comision) || "—") +
+      (estado.comprobante ? " · Comprobante " + esc(estado.comprobante) : "") + "</p>";
+    html += "<p class='aviso aviso-info'>Esta corrección cubre los <strong>55 puntos automáticos</strong> " +
+      "(Parte A y los campos automáticos de la Parte B). Los <strong>45 puntos restantes</strong> los puntúa el " +
+      "docente con la rúbrica en la herramienta de corrección.</p>";
+    html += "<p><strong>Parte A:</strong> " + c.parteA.filter(function (p) { return p.ok; }).length + " de " + c.parteA.length +
+      " correctas → <strong>" + fmtPuntos(c.ptA) + "</strong> de " + fmtPuntos(EX.config.puntos.parte_a) + ".<br>" +
+      "<strong>Parte B automática:</strong> " + c.autoB.filter(function (x) { return x.ok; }).length + " de " + c.autoB.length +
+      " correctas → <strong>" + fmtPuntos(c.ptB) + "</strong> de 15.<br>" +
+      "<strong>Automático:</strong> <span style='font-size:1.15em'><strong>" + fmtPuntos(c.total) + "</strong> de " +
+      fmtPuntos(EX.config.puntos.automatico) + "</span></p></div>";
+
+    html += "<div class='resumen-bloque'><h3>Parte A · detalle</h3><div class='tabla-scroll'><table class='tabla'>" +
+      "<thead><tr><th>#</th><th>Tema · Clase</th><th>Respuesta del alumno</th><th>Correcta</th><th>Resultado</th>" +
+      "<th>Fundamento</th></tr></thead><tbody>" +
+      c.parteA.map(function (p) {
+        return "<tr><td>" + esc(p.id) + "</td><td>" + enLinea(p.tema) + " · <em>" + esc(p.clase) + "</em></td>" +
+          "<td>" + (p.letraDada ? esc(p.letraDada) : "<em>en blanco</em>") + "</td><td>" + esc(p.correcta) + "</td>" +
+          "<td>" + (p.ok ? "✓ 2" : "✗ 0") + "</td>" +
+          "<td>" + (p.fundamento ? enLinea(p.fundamento.fundamento) + " <em>(" + esc(p.fundamento.fuente) + ")</em>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+
+    html += "<div class='resumen-bloque'><h3>Parte B · campos automáticos</h3><div class='tabla-scroll'><table class='tabla'>" +
+      "<thead><tr><th>Campo</th><th>Respuesta del alumno</th><th>Esperado</th><th>Puntos</th></tr></thead><tbody>" +
+      c.autoB.map(function (x) {
+        var val = typeof x.valor === "object" && x.valor !== null ? JSON.stringify(x.valor) : String(x.valor == null ? "" : x.valor);
+        return "<tr><td class='campo-id'>" + esc(x.id) + "</td><td>" + (val ? esc(val) : "<em>en blanco</em>") + "</td>" +
+          "<td>" + esc(x.esperado) + "</td><td>" + (x.ok ? "✓ " + String(x.puntos).replace(".", ",") : "✗ 0") + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+
+    html += "<div class='resumen-bloque no-imprimir'><p><button type='button' class='boton boton-primario' id='btn-correccion-completa'>" +
+      "Abrir la corrección completa (rúbrica, puntajes y nota)</button> " +
+      "<button type='button' class='boton' id='btn-volver-examen'>Volver al examen</button></p>" +
+      "<p style='font-size:.85rem;color:var(--tinta-suave)'>La corrección completa abre la herramienta docente " +
+      "con este intento ya cargado: ahí puntuás los 45 puntos restantes, ves el total sobre 100 y la nota.</p></div>";
+    return html;
+  }
+
+  function abrirCorreccionCompleta() {
+    try {
+      localStorage.setItem("correccion:entrega", JSON.stringify(entrega()));
+      sessionStorage.setItem("correccion:clave", claveUsada);
+    } catch (e) {}
+    location.href = "correccion.html";
+  }
+
+  function abrirDialogoClave() {
+    var d = document.getElementById("dialogo-clave");
+    document.getElementById("clave-error").classList.add("oculto");
+    document.getElementById("clave-espera").classList.add("oculto");
+    d.hidden = false;
+    document.getElementById("clave-docente").focus();
+  }
+
+  function cerrarDialogoClave() {
+    document.getElementById("dialogo-clave").hidden = true;
+    document.getElementById("clave-docente").value = "";
+  }
+
+  function aceptarClave() {
+    var clave = document.getElementById("clave-docente").value;
+    if (!clave) return;
+    var err = document.getElementById("clave-error");
+    var espera = document.getElementById("clave-espera");
+    err.classList.add("oculto");
+    espera.classList.remove("oculto");
+    descifrar(clave).then(function (p) {
+      payload = p;
+      claveUsada = clave;
+      espera.classList.add("oculto");
+      cerrarDialogoClave();
+      if (pantallaCorreccion < 0) {
+        pantallas.push({ tipo: "correccion" });
+        pantallaCorreccion = pantallas.length - 1;
+      }
+      ir(pantallaCorreccion);
+    }).catch(function () {
+      espera.classList.add("oculto");
+      err.classList.remove("oculto");
+    });
+  }
+
   /* ---------------------------------------------------------- arranque */
 
   document.getElementById("btn-anterior").addEventListener("click", function () { ir(estado.pantalla - 1); });
@@ -1047,6 +1260,15 @@
   document.getElementById("btn-indice").addEventListener("click", abrirIndice);
   document.getElementById("btn-cerrar-indice").addEventListener("click", cerrarIndice);
   document.getElementById("btn-resumen").addEventListener("click", function () { ir(pantallaResumen); });
+  document.getElementById("btn-corregir").addEventListener("click", abrirDialogoClave);
+  document.getElementById("btn-aceptar-clave").addEventListener("click", aceptarClave);
+  document.getElementById("btn-cancelar-clave").addEventListener("click", cerrarDialogoClave);
+  document.getElementById("clave-docente").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); aceptarClave(); }
+  });
+  document.getElementById("dialogo-clave").addEventListener("click", function (ev) {
+    if (ev.target.id === "dialogo-clave") cerrarDialogoClave();
+  });
   document.getElementById("dialogo-indice").addEventListener("click", function (ev) {
     if (ev.target.id === "dialogo-indice") cerrarIndice();
   });

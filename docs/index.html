@@ -29,6 +29,7 @@
     </span>
     <button type="button" class="boton boton-chico" id="btn-indice" aria-haspopup="dialog">Índice</button>
     <button type="button" class="boton boton-chico" id="btn-resumen">Resumen</button>
+    <button type="button" class="boton boton-chico" id="btn-corregir" aria-haspopup="dialog">Corregir</button>
   </div>
   <div class="barra-progreso" aria-hidden="true"><span id="progreso-barra"></span></div>
 </header>
@@ -65,6 +66,25 @@
     <div id="indice-lista" class="indice"></div>
     <div class="dialogo-acciones">
       <button type="button" class="boton boton-primario" id="btn-cerrar-indice">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="dialogo" id="dialogo-clave" role="dialog" aria-modal="true" aria-labelledby="dialogo-clave-titulo" hidden>
+  <div class="dialogo-caja">
+    <h2 id="dialogo-clave-titulo">Corregir el examen</h2>
+    <p>La corrección la habilita el profesor con su clave docente.</p>
+    <div class="datos">
+      <div>
+        <label for="clave-docente">Clave docente</label>
+        <input type="password" id="clave-docente" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <p id="clave-error" class="aviso aviso-error oculto" role="alert">Clave incorrecta. Fijate mayúsculas y espacios.</p>
+    <p id="clave-espera" class="aviso aviso-info oculto">Descifrando…</p>
+    <div class="dialogo-acciones">
+      <button type="button" class="boton" id="btn-cancelar-clave">Cancelar</button>
+      <button type="button" class="boton boton-primario" id="btn-aceptar-clave">Corregir</button>
     </div>
   </div>
 </div>

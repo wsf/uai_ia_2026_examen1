@@ -68,12 +68,22 @@ misma herramienta docente.
 
 ## Corrección
 
-1. El alumno entrega y descarga `entrega-<legajo>-<intento>.json` (o el bot se lo manda al profesor).
-2. El profesor abre `docente/docente.html` (local, sin servidor), escribe la clave docente y carga
-   ese archivo.
-3. La herramienta corrige sola la Parte A (40) y los campos automáticos de la Parte B (15) = **55**,
-   y deja para el docente los **45** restantes con la rúbrica al lado, puntaje editable y comentario.
-4. Totales, porcentaje, aprobado/no aprobado, desglose por paso y por clase, exportación a CSV y PDF.
+Hay dos caminos, los dos con la **clave docente**:
+
+**1. Botón «Corregir» en la app del alumno.** En cualquier momento (incluso después de entregar) el
+profesor toca **Corregir**, escribe la clave y la página muestra la corrección de ese intento:
+aciertos y errores de la Parte A con el fundamento y la fuente de cada pregunta, los campos
+automáticos de la Parte B y el total automático sobre 55. Desde ahí, **«Abrir la corrección
+completa»** pasa a la herramienta docente con el intento ya cargado.
+
+**2. Herramienta docente completa** (`docente/docente.html` local, o `docs/correccion.html` en el
+sitio): carga cualquier entrega en JSON (archivo, arrastrar y soltar o pegar), corrige los 55 puntos
+automáticos y deja los 45 restantes con la rúbrica al lado, puntaje editable y comentario. Totales,
+porcentaje, aprobado/no aprobado, desglose por paso y por clase, exportación a CSV y PDF, planilla
+imprimible y **Confirmar nota**.
+
+La clave viaja cifrada en el sitio (AES-256-GCM + PBKDF2 210.000 iteraciones): sin la clave no se
+puede descifrar nada, y el build verifica que no haya material docente en claro.
 
 ## Seguridad
 

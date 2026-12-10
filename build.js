@@ -92,6 +92,21 @@ fs.mkdirSync(SITIO, { recursive: true });
 escribir(path.join(SITIO, "exam-data.js"), js);
 escribir(path.join("app", "exam-data.js"), js);   // copia para probar la app en local
 
+// La corrección viaja también al sitio, pero sólo cifrada: sin la clave docente no revela nada.
+// (El HTML de corrección se empaqueta más abajo, cuando ya existe el payload cifrado.)
+const publicarCorreccion = () => {
+  const origen = path.join("docente", "docente.html");
+  if (fs.existsSync(origen)) {
+    fs.copyFileSync(origen, path.join(SITIO, "correccion.html"));
+    console.log(`  ✓ ${path.join(SITIO, "correccion.html")}  (corrección docente, sólo cifrada)`);
+  }
+  const blob = path.join("docente", "clave-cifrada.json");
+  if (fs.existsSync(blob)) {
+    fs.copyFileSync(blob, path.join(SITIO, "correccion-cifrada.json"));
+    console.log(`  ✓ ${path.join(SITIO, "correccion-cifrada.json")}  (payload cifrado para validar la clave)`);
+  }
+};
+
 // ---------------------------------------------------------------- control de fuga
 const clave = leer(examen.privado.clave);
 const items = fs.existsSync("banco/rubrica-items.json") ? leer("banco/rubrica-items.json") : [];
@@ -157,6 +172,7 @@ if (!CLAVE_DOCENTE) {
       console.error("  ! no se pudo empaquetar docente.html:", (e.stdout || "") + (e.stderr || e.message));
     }
   }
+  publicarCorreccion();
 }
 
 console.log(`\nListo: ${parteA.length} preguntas + ${parteB.pasos.length} pasos (${sumaB} puntos).`);
