@@ -1,0 +1,10 @@
+{
+  "universidad": "Universidad Abierta Interamericana",
+  "facultad": "Facultad de Tecnología Informática",
+  "materia": "Inteligencia Artificial",
+  "codigo_materia": "T123-40",
+  "titulo": "Examen final",
+  "mesa": "Primera mesa 2026",
+  "intro": "El examen es individual y suma 100 puntos. La **Parte A** tiene 20 preguntas de opción múltiple (40 puntos). La **Parte B** es un ejercicio integrador de diseño (60 puntos). Te sugerimos dedicar 45 minutos a la Parte A y 135 a la Parte B.",
+  "intro2": "En la Parte A hay una sola respuesta correcta por pregunta y las incorrectas no descuentan. En la Parte B se evalúan las decisiones y su justificación técnica: respondé siempre sobre el caso planteado."
+}

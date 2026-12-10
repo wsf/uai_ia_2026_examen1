@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAI · Inteligencia Artificial · Examen final 2026 · Primera mesa</title>
+<meta name="description" content="Examen final de Inteligencia Artificial (UAI, T123-40). Primera mesa 2026.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+<header class="barra" role="banner">
+  <div class="barra-izq">
+    <span class="barra-materia">Inteligencia Artificial · Final 2026</span>
+    <span class="barra-estado" id="estado-guardado" aria-live="polite">—</span>
+  </div>
+  <div class="barra-der">
+    <span class="barra-dato" id="reloj" title="Tiempo restante">
+      <span class="barra-rotulo">Tiempo</span>
+      <span id="reloj-valor" class="reloj">--:--</span>
+    </span>
+    <span class="barra-dato" title="Avance">
+      <span class="barra-rotulo">Avance</span>
+      <span id="avance-valor">0/29</span>
+    </span>
+    <button type="button" class="boton boton-chico" id="btn-indice" aria-haspopup="dialog">Índice</button>
+    <button type="button" class="boton boton-chico" id="btn-resumen">Resumen</button>
+  </div>
+  <div class="barra-progreso" aria-hidden="true"><span id="progreso-barra"></span></div>
+</header>
+
+<div id="aviso-flotante" class="aviso-flotante" role="status" aria-live="polite"></div>
+
+<main class="hoja" id="contenido">
+
+  <header class="encabezado" id="encabezado">
+    <p class="uni">Universidad Abierta Interamericana</p>
+    <p class="fac">Facultad de Tecnología Informática</p>
+    <hr class="regla-gruesa">
+    <h1 class="titulo" id="titulo-examen">Inteligencia Artificial · Examen final · Primera mesa 2026</h1>
+    <p class="materia">Inteligencia Artificial · T123-40</p>
+    <hr class="regla-gruesa">
+  </header>
+
+  <div id="pantalla" class="pantalla"></div>
+
+  <nav class="navegacion" id="navegacion" aria-label="Navegación del examen">
+    <button type="button" class="boton" id="btn-anterior">← Anterior</button>
+    <span class="navegacion-medio" id="navegacion-medio"></span>
+    <button type="button" class="boton" id="btn-siguiente">Siguiente →</button>
+  </nav>
+
+  <footer class="pie">
+    <p id="pie-legal">Universidad Abierta Interamericana · Facultad de Tecnología Informática · Inteligencia Artificial (T123-40)</p>
+  </footer>
+</main>
+
+<div class="dialogo" id="dialogo-indice" role="dialog" aria-modal="true" aria-labelledby="dialogo-indice-titulo" hidden>
+  <div class="dialogo-caja">
+    <h2 id="dialogo-indice-titulo">Índice del examen</h2>
+    <div id="indice-lista" class="indice"></div>
+    <div class="dialogo-acciones">
+      <button type="button" class="boton boton-primario" id="btn-cerrar-indice">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="exam-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

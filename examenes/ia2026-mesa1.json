@@ -1,0 +1,121 @@
+{
+  "id": "ia2026-mesa1",
+  "titulo": "Inteligencia Artificial · Examen final · Primera mesa 2026",
+  "materia": "Inteligencia Artificial",
+  "codigo_materia": "T123-40",
+  "mesa": "Primera mesa 2026",
+  "fuentes": {
+    "meta": "banco/meta.json",
+    "parte_a": "banco/parte-a.json",
+    "parte_b": "banco/parte-b.json"
+  },
+  "privado": {
+    "clave": "banco/clave-ia.json"
+  },
+  "config": {
+    "modo": "cerrada",
+    "version_clave": "IA-2026-MESA-1",
+    "duracion_min": 180,
+    "aprobacion_pct": 60,
+    "material_permitido": "El TP que entregó el propio alumno y calculadora",
+    "ia_permitida": false,
+    "fecha": "A definir por la cátedra",
+    "puntos": {
+      "parte_a": 40,
+      "parte_b": 60,
+      "automatico": 55,
+      "docente": 45
+    },
+    "parte_a": {
+      "preguntas": 20,
+      "puntos_por_pregunta": 2,
+      "descuento_por_error": 0,
+      "aleatorizar_opciones": true
+    },
+    "sugerencia_tiempo": {
+      "parte_a_min": 45,
+      "parte_b_min": 135
+    },
+    "nota": "Duración, fecha, puntaje de aprobación y política de uso de IA quedan a cargo de la cátedra."
+  },
+  "campos": {
+    "B2.a": {
+      "render": "tabla_editable",
+      "columnas_editables": [1]
+    },
+    "B2.b": {
+      "render": "tabla_select",
+      "opciones": {
+        "Observabilidad": ["Total", "Parcial"],
+        "Determinismo": ["Determinista", "Estocástico"],
+        "Secuencia": ["Episódico", "Secuencial"],
+        "Cambio": ["Estático", "Dinámico"]
+      }
+    },
+    "B3.a": {
+      "render": "tabla_editable",
+      "columnas_editables": [1, 2]
+    },
+    "B3.b": {
+      "render": "tabla_editable",
+      "columnas_editables": [1, 2]
+    },
+    "B4": {
+      "render": "tabla_b4",
+      "opciones": [
+        "Algoritmo convencional",
+        "Programación lógica",
+        "Búsqueda A*",
+        "Clasificación supervisada tabular",
+        "Red neuronal convolucional",
+        "Agrupamiento no supervisado",
+        "LLM con recuperación de documentos",
+        "LLM con llamada a herramientas",
+        "Aprendizaje por refuerzo",
+        "Regresión lineal"
+      ],
+      "filas": 8,
+      "id_tecnica": "B4.{n}.t",
+      "id_justifica": "B4.{n}.j",
+      "puntos_tecnica": 0.5,
+      "puntos_justifica": 0.5
+    },
+    "B6.b": {
+      "render": "ordenar_con_exclusion",
+      "ids": ["B6.b1", "B6.b2"],
+      "estados": ["Inicio", "Lectura", "Guía", "Simulacro", "Listo"]
+    },
+    "B7.b": {
+      "render": "codigo_huecos",
+      "ids": ["B7.b1", "B7.b2", "B7.b3", "B7.b4", "B7.b5", "B7.b6"]
+    },
+    "B7.c": {
+      "render": "respuestas_cortas",
+      "ids": ["B7.c1", "B7.c2", "B7.c3"]
+    },
+    "B8.a": {
+      "render": "ordenar",
+      "ids": ["B8.a"],
+      "items": ["setup", "compare_models", "tune_model", "predict_model", "finalize_model", "save_model"]
+    },
+    "B8.b": {
+      "render": "codigo_y_texto",
+      "ids": ["B8.b1", "B8.b2"]
+    },
+    "B8.c": {
+      "render": "numeros",
+      "ids": ["B8.c1", "B8.c2", "B8.c3", "B8.c4"],
+      "etiquetas": ["accuracy", "precision", "recall", "F1"]
+    },
+    "B9.a": {
+      "render": "tabla_editable",
+      "columnas_editables": [1, 2, 3],
+      "encabezados_editables": [1, 2],
+      "ids_encabezado": ["B9.a.herr1", "B9.a.herr2"]
+    }
+  },
+  "publicacion": {
+    "repo": "wsf/uai_ia_2026_examen1",
+    "sitio": "https://wsf.github.io/uai_ia_2026_examen1/"
+  }
+}

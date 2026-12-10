@@ -1,0 +1,77 @@
+# UAI · Inteligencia Artificial (T123-40) · Examen final 2026 · Primera mesa
+
+Aplicación web para rendir y corregir el examen final de **Inteligencia Artificial** de la
+Universidad Abierta Interamericana (Facultad de Tecnología Informática).
+
+- **Sitio del alumno:** https://wsf.github.io/uai_ia_2026_examen1/
+- **Composición:** Parte A · 20 preguntas de opción múltiple (40 puntos, 2 por acierto, sin
+  descuento) · Parte B · un ejercicio integrador de 9 pasos (60 puntos).
+- **Configuración:** 180 minutos · aprueba con el 60 % · material permitido: el TP del propio alumno
+  y calculadora · asistentes de IA no permitidos.
+
+## Cómo está armado
+
+```
+fuentes/          markdown original del profesor (PRIVADO: trae el bloque docente)
+herramientas/     parsear_ia.py  → markdown a JSON
+                  parsear_fuentes.py (proyecto hermano), pruebas
+banco/            meta.json, parte-a.json, parte-b.json   [públicos]
+                  clave-ia.json, rubrica-items.json        [PRIVADOS]
+examenes/         ia2026-mesa1.json: configuración, composición y tipos de campo
+app/              index.html, app.js, styles.css (fuente de la vista del alumno)
+docs/             sitio publicado en GitHub Pages (lo genera build.js)
+docente/          docente.html: corrección del profesor (PRIVADO, no se publica)
+build.js          compila los datos, controla fugas y cifra el bloque docente
+```
+
+### Construir
+
+```bash
+python3 herramientas/parsear_ia.py                      # markdown → banco/*.json
+node build.js --examen ia2026-mesa1 --clave-docente '<clave docente>'
+```
+
+`build.js`:
+
+1. valida que estén las 20 preguntas, los 9 pasos y que la Parte B sume 60 puntos;
+2. escribe `docs/` (el sitio: `index.html`, `app.js`, `styles.css`, `exam-data.js`);
+3. **aborta** si encuentra la clave, la rúbrica o los fundamentos en la salida pública;
+4. escribe `docente/clave-cifrada.json` con la clave y la rúbrica cifradas
+   (AES-256-GCM con PBKDF2-SHA256, 210.000 iteraciones).
+
+La clave docente **no** se guarda en el repositorio: se pasa por parámetro o por la variable
+`IA_DOCENTE_CLAVE`.
+
+### Probar en local
+
+```bash
+cd docs && python3 -m http.server 8799    # http://localhost:8799/
+```
+
+Para dejar el navegador limpio entre alumnos (equipos compartidos):
+`http://localhost:8799/?reiniciar=1` (también sirve en el sitio publicado).
+
+## Corrección
+
+1. El alumno entrega y descarga `entrega-<legajo>-<intento>.json`.
+2. El profesor abre `docente/docente.html` (local, sin servidor), escribe la clave docente y carga
+   ese archivo.
+3. La herramienta corrige sola la Parte A (40) y los campos automáticos de la Parte B (15) = **55**,
+   y deja para el docente los **45** restantes con la rúbrica al lado, puntaje editable y comentario.
+4. Totales, porcentaje, aprobado/no aprobado, desglose por paso y por clase, exportación a CSV y PDF.
+
+## Seguridad
+
+- Lo que descarga el navegador del alumno (`docs/`) no contiene la clave, la rúbrica ni los
+  fundamentos: `build.js` lo verifica y aborta si aparecen.
+- `fuentes/`, `banco/clave-ia.json`, `banco/rubrica-items.json` y `docente/` están en `.gitignore`:
+  nunca van al repositorio público.
+- La corrección no se muestra en el navegador del alumno.
+
+## Verificación hecha
+
+- 20 preguntas y 9 pasos parseados; Parte A = 40 puntos, Parte B = 60; automático = 55.
+- Una entrega con todo lo automático correcto suma exactamente **55** puntos antes de la corrección
+  docente (ver `herramientas/test_correccion.js`).
+- Recargar conserva respuestas, orden de opciones y tiempo restante; el envío no se duplica.
+- Sin coincidencias de la clave en `docs/`.

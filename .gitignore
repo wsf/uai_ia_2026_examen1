@@ -1,0 +1,24 @@
+# Privado: nunca debe llegar al repositorio público ni al navegador del alumno.
+fuentes/
+docente/
+banco/clave-ia.json
+banco/rubrica-items.json
+entregas/
+
+# La herramienta docente tampoco se publica (aunque la clave vaya cifrada).
+herramientas/docente-prueba.html
+herramientas/docente*.html
+
+# Sistema
+.DS_Store
+*.log
+node_modules/
+
+# Fixtures de prueba: contienen las respuestas correctas, no se publican.
+herramientas/fixture-entrega.json
+herramientas/fixture*.json
+
+# Artefactos de prueba y estado de intentos del bot
+estado-intento-*.json
+herramientas/*.pdf
+herramientas/*.png
