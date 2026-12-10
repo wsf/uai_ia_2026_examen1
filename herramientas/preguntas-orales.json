@@ -16,20 +16,156 @@
     "consejo": "Anotá al lado de cada respuesta la palabra clave que faltó: eso te da el tema a recuperar, no la nota."
   },
   "mapeo": [
-    { "examen": "A01", "tema": "Qué es la IA", "orales": ["1.1", "1.2"] },
-    { "examen": "A02 / A03", "tema": "Agentes", "orales": ["2.1", "2.4", "2.5"] },
-    { "examen": "A04", "tema": "IA simbólica", "orales": ["3.1", "3.2"] },
-    { "examen": "A05", "tema": "Prolog", "orales": ["3.2", "3.3", "3.4"] },
-    { "examen": "A09", "tema": "Búsqueda informada", "orales": ["4.2", "4.3", "4.5"] },
-    { "examen": "A13", "tema": "Tipos de aprendizaje", "orales": ["5.1", "5.3"] },
-    { "examen": "A16", "tema": "Redes densas", "orales": ["6.1", "6.2", "6.3"] },
-    { "examen": "A19", "tema": "Harness", "orales": ["8.1", "8.2"] },
-    { "examen": "A20", "tema": "Seguridad en agentes", "orales": ["8.3", "8.4"] },
-    { "examen": "B2", "tema": "Agente y entorno", "orales": ["2.2", "2.3", "2.4"] },
-    { "examen": "B3", "tema": "Artefactos del harness", "orales": ["8.1", "8.2", "8.3"] },
-    { "examen": "B4", "tema": "Elegir la técnica", "orales": ["7.4", "5.3", "4.2", "6.4"] },
-    { "examen": "B5", "tema": "Prolog", "orales": ["3.2", "3.3", "3.4"] },
-    { "examen": "B7", "tema": "Red neuronal", "orales": ["6.4", "6.5", "7.1"] }
+    {
+      "examen": "A01",
+      "tema": "Qué es la IA",
+      "orales": [
+        "1.1",
+        "1.2"
+      ]
+    },
+    {
+      "examen": "A02 / A03",
+      "tema": "Agentes",
+      "orales": [
+        "2.1",
+        "2.4",
+        "2.5"
+      ]
+    },
+    {
+      "examen": "A04",
+      "tema": "IA simbólica",
+      "orales": [
+        "3.1",
+        "3.2"
+      ]
+    },
+    {
+      "examen": "A05",
+      "tema": "Prolog",
+      "orales": [
+        "3.2",
+        "3.3",
+        "3.4"
+      ]
+    },
+    {
+      "examen": "A09",
+      "tema": "Búsqueda informada",
+      "orales": [
+        "4.2",
+        "4.3",
+        "4.5"
+      ]
+    },
+    {
+      "examen": "A13",
+      "tema": "Tipos de aprendizaje",
+      "orales": [
+        "5.1",
+        "5.3"
+      ]
+    },
+    {
+      "examen": "A16",
+      "tema": "Redes densas",
+      "orales": [
+        "6.1",
+        "6.2",
+        "6.3"
+      ]
+    },
+    {
+      "examen": "A19",
+      "tema": "Harness",
+      "orales": [
+        "8.1",
+        "8.2"
+      ]
+    },
+    {
+      "examen": "A20",
+      "tema": "Seguridad en agentes",
+      "orales": [
+        "8.3",
+        "8.4"
+      ]
+    },
+    {
+      "examen": "B2",
+      "tema": "Agente y entorno",
+      "orales": [
+        "2.2",
+        "2.3",
+        "2.4"
+      ]
+    },
+    {
+      "examen": "B3",
+      "tema": "Artefactos del harness",
+      "orales": [
+        "8.1",
+        "8.2",
+        "8.3"
+      ]
+    },
+    {
+      "examen": "B4",
+      "tema": "Elegir la técnica",
+      "orales": [
+        "7.4",
+        "5.3",
+        "4.2",
+        "6.4"
+      ]
+    },
+    {
+      "examen": "B5",
+      "tema": "Prolog",
+      "orales": [
+        "3.2",
+        "3.3",
+        "3.4"
+      ]
+    },
+    {
+      "examen": "B7",
+      "tema": "Red neuronal",
+      "orales": [
+        "6.4",
+        "6.5",
+        "7.1"
+      ]
+    },
+    {
+      "examen": "A19 / B3",
+      "tema": "Contexto, memoria y herramientas",
+      "orales": [
+        "9.1",
+        "9.2",
+        "9.4"
+      ]
+    },
+    {
+      "examen": "A20",
+      "tema": "Datos y supervisión",
+      "orales": [
+        "10.1",
+        "10.3",
+        "10.5"
+      ]
+    },
+    {
+      "examen": "B4 / B7",
+      "tema": "Entrenamiento y evaluación",
+      "orales": [
+        "6.6",
+        "7.1",
+        "7.3",
+        "5.4"
+      ]
+    }
   ],
   "temas": [
     {
@@ -142,6 +278,18 @@
           ],
           "repregunta": "¿Alcanza con que el agente registre todo lo que hizo?",
           "clave": "No: sin cambiar el comportamiento no hay aprendizaje."
+        },
+        {
+          "id": "2.6",
+          "nivel": "intermedia",
+          "pregunta": "¿Qué diferencia hay entre un agente reactivo y uno deliberativo?",
+          "esperado": [
+            "Reactivo: responde a la percepción actual con reglas condición-acción, sin planificar.",
+            "Deliberativo: mantiene un modelo del mundo y planifica antes de actuar.",
+            "El reactivo es rápido y robusto pero se pierde en tareas que requieren varios pasos."
+          ],
+          "repregunta": "Para reservar un turno en tres pasos, ¿cuál usarías?",
+          "clave": "Deliberativo: hay que planificar la secuencia y verificar el resultado."
         }
       ]
     },
@@ -262,6 +410,18 @@
           ],
           "repregunta": "¿Qué es una heurística consistente?",
           "clave": "Cumple la desigualdad triangular; implica admisibilidad."
+        },
+        {
+          "id": "4.6",
+          "nivel": "básica",
+          "pregunta": "Entre búsqueda en anchura y en profundidad, ¿cuál consume más memoria y por qué?",
+          "esperado": [
+            "Anchura: guarda toda la frontera del nivel, que crece exponencialmente.",
+            "Profundidad: guarda el camino actual y los hermanos pendientes (lineal en la profundidad).",
+            "Anchura garantiza el camino más corto en pasos; profundidad no."
+          ],
+          "repregunta": "¿Cuál usarías si el árbol es muy profundo y la solución está lejos?",
+          "clave": "Profundidad (o profundidad iterativa): anchura agotaría la memoria."
         }
       ]
     },
@@ -305,6 +465,18 @@
           ],
           "repregunta": "Estimar la nota final (0 a 10) ¿qué es? ¿Y descubrir perfiles de estudio?",
           "clave": "Regresión y agrupamiento."
+        },
+        {
+          "id": "5.4",
+          "nivel": "básica",
+          "pregunta": "¿Por qué no se evalúa un modelo con los mismos datos con los que se entrenó?",
+          "esperado": [
+            "Porque puede memorizar y la métrica sale artificialmente alta.",
+            "Hay que separar entrenamiento y prueba (holdout) antes de entrenar.",
+            "La métrica de prueba estima el desempeño sobre datos nuevos."
+          ],
+          "repregunta": "¿Qué pasa si el dataset es muy chico?",
+          "clave": "Validación cruzada (k-fold) para aprovechar todos los datos."
         }
       ]
     },
@@ -371,6 +543,18 @@
           ],
           "repregunta": "¿Qué pasaría si subo la cantidad de capas?",
           "clave": "Empeora el sobreajuste (más capacidad)."
+        },
+        {
+          "id": "6.6",
+          "nivel": "intermedia",
+          "pregunta": "¿Qué pasa si la tasa de aprendizaje es demasiado alta? ¿Y si es demasiado baja?",
+          "esperado": [
+            "Alta: el error oscila o diverge, no converge.",
+            "Baja: converge muy lento o queda atrapado.",
+            "Es un hiperparámetro: se ajusta mirando la curva de pérdida."
+          ],
+          "repregunta": "¿Dónde lo verías: en los pesos o en la curva de pérdida?",
+          "clave": "En la curva: pérdida que salta (alta) o que baja muy lentamente (baja)."
         }
       ]
     },
@@ -496,6 +680,140 @@
           ],
           "repregunta": "¿En qué documento o prueba de tu TP se ve eso?",
           "clave": "Debe citar su propio trabajo o la documentación de la herramienta."
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "nombre": "Herramientas y ecosistema de agentes",
+      "clase": "Trabajo práctico",
+      "preguntas": [
+        {
+          "id": "9.1",
+          "nivel": "básica",
+          "pregunta": "¿Qué es MCP y qué problema resuelve?",
+          "esperado": [
+            "Un protocolo estándar para que un agente use herramientas y fuentes de datos externas.",
+            "Resuelve la integración: la misma herramienta sirve a distintos agentes sin código a medida.",
+            "Define servidores de herramientas que el agente descubre y llama."
+          ],
+          "repregunta": "¿MCP cambia el modelo?",
+          "clave": "No: da acceso a herramientas; el modelo sigue siendo el mismo."
+        },
+        {
+          "id": "9.2",
+          "nivel": "intermedia",
+          "pregunta": "¿Qué es una skill y en qué se diferencia de una instrucción suelta en el prompt?",
+          "esperado": [
+            "Un procedimiento reutilizable que se carga cuando hace falta (no siempre en contexto).",
+            "Incluye pasos, reglas, ejemplos y archivos de apoyo.",
+            "La instrucción suelta se pierde o se diluye; la skill se aplica igual cada vez."
+          ],
+          "repregunta": "¿Por qué conviene que la skill no esté siempre cargada?",
+          "clave": "Porque ocupa contexto y encarece cada turno."
+        },
+        {
+          "id": "9.3",
+          "nivel": "intermedia",
+          "pregunta": "¿Cuándo conviene delegar a un subagente en lugar de hacer la tarea en el hilo principal?",
+          "esperado": [
+            "Cuando la tarea es independiente y voluminosa (buscar, leer y resumir muchos archivos).",
+            "Cuando conviene aislar el contexto para no contaminar el hilo principal.",
+            "El subagente devuelve un resumen: hay que darle todo el contexto que necesita."
+          ],
+          "repregunta": "¿Qué se pierde al delegar?",
+          "clave": "El detalle: sólo vuelve el resumen, no el razonamiento ni los archivos intermedios."
+        },
+        {
+          "id": "9.4",
+          "nivel": "intermedia",
+          "pregunta": "¿Qué diferencia hay entre el contexto y la memoria de un agente?",
+          "esperado": [
+            "El contexto es lo que el modelo ve en esta corrida y es limitado.",
+            "La memoria persiste entre sesiones y se escribe aparte.",
+            "Al agotarse el contexto se resume o se descarta: si algo importa, va a la memoria o a un archivo."
+          ],
+          "repregunta": "¿Qué guardarías en memoria de un agente que ayuda a un alumno?",
+          "clave": "Preferencias y datos estables; no el detalle de cada conversación."
+        },
+        {
+          "id": "9.5",
+          "nivel": "aplicación",
+          "pregunta": "Un agente afirma que terminó la tarea pero no hay evidencia. ¿Cómo lo detectás y qué le agregarías?",
+          "esperado": [
+            "Pedir la evidencia verificable: salida del comando, ruta del archivo, respuesta de la herramienta.",
+            "Un paso de verificación con criterio de parada explícito.",
+            "Distinguir «lo hice» de «debería funcionar»."
+          ],
+          "repregunta": "¿Por qué el autoinforme del agente no es prueba?",
+          "clave": "Porque puede estar equivocado: hay que leer el resultado real."
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "nombre": "Datos, ética y supervisión",
+      "clase": "Transversal",
+      "preguntas": [
+        {
+          "id": "10.1",
+          "nivel": "básica",
+          "pregunta": "¿Qué datos de un alumno no debería ver un agente que sólo ayuda a estudiar?",
+          "esperado": [
+            "Notas, legajo, datos de salud o familiares y credenciales.",
+            "Se aplica el mínimo privilegio: sólo lo necesario para la tarea.",
+            "Y no se guardan más allá de lo necesario."
+          ],
+          "repregunta": "¿Alcanza con pedirle al modelo que no los mire?",
+          "clave": "No: hay que no dárselos y limitar los permisos."
+        },
+        {
+          "id": "10.2",
+          "nivel": "aplicación",
+          "pregunta": "Un modelo que predice abandono da riesgo alto casi siempre a alumnos de un mismo barrio. ¿Qué está pasando y qué harías?",
+          "esperado": [
+            "Sesgo aprendido de los datos (una variable que actúa como proxy).",
+            "Revisar los datos y las variables, medir el desempeño por subgrupo.",
+            "No usar la variable protegida ni sus sustitutos; auditar y documentar."
+          ],
+          "repregunta": "¿La exactitud global te avisaría de esto?",
+          "clave": "No: puede ser alta y el daño estar concentrado en un subgrupo."
+        },
+        {
+          "id": "10.3",
+          "nivel": "intermedia",
+          "pregunta": "¿Qué significa «human in the loop» y dónde lo pondrías en un flujo que toca notas?",
+          "esperado": [
+            "Una persona revisa y aprueba antes de que la acción tenga efecto.",
+            "En todo lo que tenga consecuencia académica o salga de la institución.",
+            "La aprobación debe ser previa, no un aviso posterior."
+          ],
+          "repregunta": "¿Qué acciones pueden quedar sin aprobación?",
+          "clave": "Las reversibles e internas: leer, borrar borradores, preparar un resumen."
+        },
+        {
+          "id": "10.4",
+          "nivel": "básica",
+          "pregunta": "¿Por qué hay que declarar el uso de asistentes de IA en un trabajo práctico?",
+          "esperado": [
+            "Para que se pueda evaluar qué hizo el alumno y qué la herramienta.",
+            "Porque la institución lo exige y porque afecta la autoría.",
+            "Y porque hay que verificar lo que produjo."
+          ],
+          "repregunta": "¿Declararlo alcanza si las fuentes son inventadas?",
+          "clave": "No: la responsabilidad del contenido es del alumno."
+        },
+        {
+          "id": "10.5",
+          "nivel": "aplicación",
+          "pregunta": "Un agente va a trabajar sobre el repositorio de tu TP. ¿Qué permisos le darías y cuáles no?",
+          "esperado": [
+            "Lectura y escritura en una rama o copia de trabajo; commits revisables.",
+            "Sin permiso para borrar el historial, tocar el remoto principal ni credenciales.",
+            "Registro de lo que hizo y verificación antes de publicar."
+          ],
+          "repregunta": "¿Por qué no darle permiso de push directo a main?",
+          "clave": "Porque no hay revisión previa y un error se vuelve difícil de deshacer."
         }
       ]
     }
