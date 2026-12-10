@@ -117,8 +117,8 @@ const codigoConHuecos = (paso) => {
   });
   const mapa = {};
   cod.split("\n").forEach((l) => {
-    const m = l.match(/_{2,}\s*(b\d+)\s*_{2,}/);
-    if (m) mapa[m[1]] = l.trim();
+    const huecosLinea = l.match(/_{2,}\s*b\d+\s*_{2,}/g) || [];
+    huecosLinea.forEach((h) => { mapa[h.replace(/_/g, "").trim()] = l.trim(); });
   });
   return mapa;
 };
@@ -173,11 +173,8 @@ const parteB = pub.parteB.pasos.map((paso) => {
         <p class="resp"><strong>Respuesta esperada:</strong> ${esperado ? enLinea(esperado) : "<em>ver rúbrica</em>"}</p>
       </div>`);
     });
-    // campos automáticos que pertenecen a este campo
-    auto.filter((id) => id.indexOf(campo.id + ".") === 0).forEach(itemAuto);
-    if (itemsCampo.length && auto.some((id) => itemsCampo.some((x) => x.id === id))) {
-      itemsCampo.filter((x) => auto.indexOf(x.id) >= 0).forEach((x) => itemAuto(x.id));
-    }
+    // campos automáticos que pertenecen a este campo (B7.b1… son de B7.b; B5.c1… de B5.c)
+    auto.filter((id) => id.indexOf(campo.id) === 0).forEach(itemAuto);
   });
 
   // lo que quedó sin campo propio (B4, que se enuncia en prosa)
