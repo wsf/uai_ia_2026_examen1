@@ -144,6 +144,19 @@ if (!CLAVE_DOCENTE) {
     datos: ct.toString("base64"),
   };
   escribir(path.join("docente", "clave-cifrada.json"), JSON.stringify(salida, null, 2) + "\n");
+
+  // La herramienta docente es un HTML autocontenido: se empaqueta con la plantilla,
+  // los datos públicos y el payload cifrado recién generado.
+  const plantilla = path.join("docente", "plantilla.html");
+  if (fs.existsSync(plantilla)) {
+    try {
+      const salidaPaquete = require("child_process").execFileSync(
+        "node", [path.join("herramientas", "empaquetar.js")], { encoding: "utf8" });
+      process.stdout.write(salidaPaquete);
+    } catch (e) {
+      console.error("  ! no se pudo empaquetar docente.html:", (e.stdout || "") + (e.stderr || e.message));
+    }
+  }
 }
 
 console.log(`\nListo: ${parteA.length} preguntas + ${parteB.pasos.length} pasos (${sumaB} puntos).`);

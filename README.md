@@ -37,7 +37,9 @@ node build.js --examen ia2026-mesa1 --clave-docente '<clave docente>'
 2. escribe `docs/` (el sitio: `index.html`, `app.js`, `styles.css`, `exam-data.js`);
 3. **aborta** si encuentra la clave, la rúbrica o los fundamentos en la salida pública;
 4. escribe `docente/clave-cifrada.json` con la clave y la rúbrica cifradas
-   (AES-256-GCM con PBKDF2-SHA256, 210.000 iteraciones).
+   (AES-256-GCM con PBKDF2-SHA256, 210.000 iteraciones);
+5. empaqueta `docente/docente.html` con la plantilla, los datos públicos y el payload cifrado
+   (`herramientas/empaquetar.js`). Si cambiás la clave docente, alcanza con volver a correr el build.
 
 La clave docente **no** se guarda en el repositorio: se pasa por parámetro o por la variable
 `IA_DOCENTE_CLAVE`.
