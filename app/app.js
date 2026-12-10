@@ -561,10 +561,12 @@
       "<ul><li><strong>Duración:</strong> " + CFG.duracion_min + " minutos. " +
       "Sugerencia: " + (CFG.sugerencia_tiempo ? CFG.sugerencia_tiempo.parte_a_min + " minutos para la Parte A y " +
         CFG.sugerencia_tiempo.parte_b_min + " para la Parte B" : "administrá el tiempo") + ".</li>" +
-      "<li><strong>Parte A:</strong> 20 preguntas de opción múltiple, " + fmtPuntos(CFG.parte_a.puntos_por_pregunta) +
+      "<li><strong>Parte A:</strong> " + EX.parteA.length + " preguntas de opción múltiple, " +
+      fmtPuntos(CFG.parte_a.puntos_por_pregunta) +
       " cada una, " + (CFG.parte_a.descuento_por_error ? "con descuento por error" : "sin descuento por error") +
       ". Una sola respuesta correcta por pregunta.</li>" +
-      "<li><strong>Parte B:</strong> un ejercicio integrador de 9 pasos, 60 puntos.</li>" +
+      "<li><strong>Parte B:</strong> un ejercicio integrador de " + EX.parteB.pasos.length + " pasos, " +
+      fmtPuntos(CFG.puntos.parte_b) + ".</li>" +
       "<li><strong>Material permitido:</strong> " + esc(CFG.material_permitido) + ".</li>" +
       "<li><strong>Asistentes de IA durante el examen:</strong> " + (CFG.ia_permitida ? "permitidos" : "no permitidos") + ".</li>" +
       "<li><strong>Aprobación:</strong> " + CFG.aprobacion_pct + " % del total.</li></ul>" +
@@ -1173,13 +1175,14 @@
     html += "<div class='resumen-bloque'><p><strong>Alumno:</strong> " + (esc(estado.alumno.apellido_nombre) || "—") +
       " · Legajo " + (esc(estado.alumno.legajo) || "—") + " · Comisión " + (esc(estado.alumno.comision) || "—") +
       (estado.comprobante ? " · Comprobante " + esc(estado.comprobante) : "") + "</p>";
-    html += "<p class='aviso aviso-info'>Esta corrección cubre los <strong>55 puntos automáticos</strong> " +
-      "(Parte A y los campos automáticos de la Parte B). Los <strong>45 puntos restantes</strong> los puntúa el " +
-      "docente con la rúbrica en la herramienta de corrección.</p>";
+    html += "<p class='aviso aviso-info'>Esta corrección cubre los <strong>" + fmtPuntos(CFG.puntos.automatico) +
+      " automáticos</strong> (Parte A y los campos automáticos de la Parte B). Los <strong>" +
+      fmtPuntos(CFG.puntos.docente) + " restantes</strong> los puntúa el docente con la rúbrica en la " +
+      "herramienta de corrección.</p>";
     html += "<p><strong>Parte A:</strong> " + c.parteA.filter(function (p) { return p.ok; }).length + " de " + c.parteA.length +
       " correctas → <strong>" + fmtPuntos(c.ptA) + "</strong> de " + fmtPuntos(EX.config.puntos.parte_a) + ".<br>" +
       "<strong>Parte B automática:</strong> " + c.autoB.filter(function (x) { return x.ok; }).length + " de " + c.autoB.length +
-      " correctas → <strong>" + fmtPuntos(c.ptB) + "</strong> de 15.<br>" +
+      " correctas → <strong>" + fmtPuntos(c.ptB) + "</strong> de " + fmtPuntos(autoB()) + ".<br>" +
       "<strong>Automático:</strong> <span style='font-size:1.15em'><strong>" + fmtPuntos(c.total) + "</strong> de " +
       fmtPuntos(EX.config.puntos.automatico) + "</span></p></div>";
 
@@ -1205,8 +1208,14 @@
       "Abrir la corrección completa (rúbrica, puntajes y nota)</button> " +
       "<button type='button' class='boton' id='btn-volver-examen'>Volver al examen</button></p>" +
       "<p style='font-size:.85rem;color:var(--tinta-suave)'>La corrección completa abre la herramienta docente " +
-      "con este intento ya cargado: ahí puntuás los 45 puntos restantes, ves el total sobre 100 y la nota.</p></div>";
+      "con este intento ya cargado: ahí puntuás los " + fmtPuntos(CFG.puntos.docente) + " restantes, ves el total " +
+      "sobre 100 y la nota.</p></div>";
     return html;
+  }
+
+  /** Puntos automáticos que aporta la Parte B (los de sus campos corregidos solos). */
+  function autoB() {
+    return Math.round((CFG.puntos.automatico - CFG.puntos.parte_a) * 100) / 100;
   }
 
   function abrirCorreccionCompleta() {

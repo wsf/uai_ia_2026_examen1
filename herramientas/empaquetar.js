@@ -33,17 +33,25 @@ const publico = JSON.parse(fuente.slice(fuente.indexOf("window.EXAMEN")).replace
 /* ---- payload cifrado ---- */
 let blob;
 if (CLAVE) {
-  const clave = leerJSON(path.join(RAIZ, "banco", "clave-ia.json"));
-  const items = leerJSON(path.join(RAIZ, "banco", "rubrica-items.json"));
-  const payload = {
-    version: clave.version,
-    parte_a: clave.parte_a,
-    parte_b_automatica: clave.parte_b_automatica,
-    fundamentos: clave.fundamentos,
-    rubrica: clave.rubrica,
-    notas_material: clave.notas_material,
-    items_docente: items,
-  };
+  // Si el build dejó el payload compuesto (con los puntajes reescalados), se usa ése; si no,
+  // se arma desde las fuentes del banco.
+  const compuesto = path.join(RAIZ, "docente", "payload.json");
+  let payload;
+  if (fs.existsSync(compuesto)) {
+    payload = leerJSON(compuesto);
+  } else {
+    const clave = leerJSON(path.join(RAIZ, "banco", "clave-ia.json"));
+    const items = leerJSON(path.join(RAIZ, "banco", "rubrica-items.json"));
+    payload = {
+      version: clave.version,
+      parte_a: clave.parte_a,
+      parte_b_automatica: clave.parte_b_automatica,
+      fundamentos: clave.fundamentos,
+      rubrica: clave.rubrica,
+      notas_material: clave.notas_material,
+      items_docente: items,
+    };
+  }
   const salt = crypto.randomBytes(16);
   const iv = crypto.randomBytes(12);
   const llave = crypto.pbkdf2Sync(CLAVE, salt, ITERACIONES, 32, "sha256");

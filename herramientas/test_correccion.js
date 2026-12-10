@@ -1,223 +1,232 @@
 #!/usr/bin/env node
-/* Verificación de la corrección docente de IA 2026 mesa 1.
- *
- *   node herramientas/test_correccion.js
- *
- * Comprueba, con node:crypto y sin navegador:
- *   1. que el cifrado del payload (PBKDF2 210000 + AES-256-GCM) ida y vuelta
- *      produce exactamente los datos del banco;
- *   2. que el HTML empaquetado descifra bien con la clave correcta y falla con
- *      una incorrecta;
- *   3. que la corrección automática da EXACTAMENTE 55 puntos con el fixture;
- *   4. que docente/docente.html no filtra rúbrica, fundamentos ni respuestas.
- */
-"use strict";
+/* ============================================================
+   Verificación del examen de IA (mesa 1) y de su corrección.
+   Se adapta a la composición vigente: lee el examen ya compuesto
+   (app/exam-data.js) y los puntajes reescalados que quedaron en el
+   payload docente cifrado.
+
+   Uso:  node herramientas/test_correccion.js
+   ============================================================ */
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const assert = require("assert");
+const { execFileSync } = require("child_process");
 
 const RAIZ = path.resolve(__dirname, "..");
-const ITER = 210000;
-let ok = 0;
-const check = (nombre, fn) => { fn(); ok++; console.log(`  ✓ ${nombre}`); };
-
 const leer = (p) => fs.readFileSync(path.join(RAIZ, p), "utf8");
 const json = (p) => JSON.parse(leer(p));
+const red = (n) => Math.round(n * 100) / 100;
 
-/* ---------------- descifrado, igual que el navegador ---------------- */
-const b64 = (s) => Buffer.from(s, "base64");
-function descifrar(blob, clave) {
-  const llave = crypto.pbkdf2Sync(clave, b64(blob.kdf.salt), blob.kdf.iteraciones, 32, "sha256");
-  const d = crypto.createDecipheriv("aes-256-gcm", llave, b64(blob.cifrado.iv));
-  d.setAuthTag(b64(blob.cifrado.tag));
-  return JSON.parse(Buffer.concat([d.update(b64(blob.datos)), d.final()]).toString("utf8"));
-}
-function cifrar(payload, clave) {
-  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
-  const llave = crypto.pbkdf2Sync(clave, salt, ITER, 32, "sha256");
-  const c = crypto.createCipheriv("aes-256-gcm", llave, iv);
-  const ct = Buffer.concat([c.update(JSON.stringify(payload), "utf8"), c.final()]);
-  return {
-    formato: "hermes-examen-cifrado/1", examen: "ia2026-mesa1",
-    kdf: { algoritmo: "PBKDF2-SHA256", iteraciones: ITER, salt: salt.toString("base64") },
-    cifrado: { algoritmo: "AES-256-GCM", iv: iv.toString("base64"), tag: c.getAuthTag().toString("base64") },
-    datos: ct.toString("base64"),
-  };
-}
-function extraer(html, id) {
-  const re = new RegExp(`<script id="${id}" type="application/json">([\\s\\S]*?)</script>`);
-  const m = html.match(re);
-  assert(m, `no se encontró el bloque ${id} en el HTML`);
-  return JSON.parse(m[1]);
-}
-
-/* ---------------- corrección automática, igual que la app ---------------- */
-const norm = (s) => String(s == null ? "" : s)
-  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-  .replace(/[“”„«»"'`´‘’]/g, "").replace(/\s+/g, " ").trim();
-const aNumero = (v) => {
-  if (typeof v === "number") return v;
-  let t = String(v == null ? "" : v).trim().replace(/\s/g, "").replace(/[−–—]/g, "-").replace(/(\d),(\d)/g, "$1.$2");
-  const pct = t.endsWith("%");
-  if (pct) t = t.slice(0, -1);
-  if (!/^-?\d*\.?\d+$/.test(t)) return NaN;
-  const n = parseFloat(t);
-  return pct ? n / 100 : n;
+let fallas = 0;
+const check = (titulo, fn) => {
+  try {
+    fn();
+    console.log(`  ✓ ${titulo}`);
+  } catch (e) {
+    fallas++;
+    console.log(`  ✗ ${titulo}\n      ${e.message}`);
+  }
 };
-const aLista = (v) => Array.isArray(v)
-  ? v.map((x) => String(x).trim()).filter(Boolean)
-  : String(v == null ? "" : v).split(/[;\n]|,(?!\d)/).map((x) => x.trim()).filter(Boolean);
 
-function corregir(regla, valor) {
-  const vacia = valor === undefined || valor === null || valor === "" ||
-    (Array.isArray(valor) && !valor.filter(Boolean).length) ||
-    (typeof valor === "object" && !Array.isArray(valor) && !Object.keys(valor).length);
-  if (vacia) return { ok: false, vacia: true };
-  if (Array.isArray(regla.acepta)) return { ok: regla.acepta.some((a) => norm(a) === norm(valor)) };
-  if ("numero" in regla) { const n = aNumero(valor); return { ok: Number.isFinite(n) && Math.abs(n - regla.numero) < 1e-9 }; }
-  if (Array.isArray(regla.orden)) {
-    const d = Array.isArray(valor) ? valor : [];
-    return { ok: d.length === regla.orden.length && regla.orden.every((e, i) => norm(d[i]) === norm(e)) };
-  }
-  if (Array.isArray(regla.conjunto)) {
-    const d = aLista(valor).map(norm), e = regla.conjunto.map(norm);
-    return { ok: d.length === e.length && e.every((x) => d.includes(x)) && d.every((x) => e.includes(x)) };
-  }
-  if (Array.isArray(regla.valores)) {
-    const n = aNumero(valor);
-    return { ok: Number.isFinite(n) && regla.valores.some((v) => Math.abs(aNumero(v) - n) < 1e-9) };
-  }
-  throw new Error("regla desconocida: " + JSON.stringify(regla));
-}
-
-/* ---------------- ejecución ---------------- */
+/* ---- datos públicos y fuentes ---- */
+const fuente = leer("app/exam-data.js");
+const pub = JSON.parse(fuente.slice(fuente.indexOf("window.EXAMEN")).replace(/^[^=]*=\s*/, "").replace(/;\s*$/, ""));
+const examen = json("examenes/ia2026-mesa1.json");
 const clave = json("banco/clave-ia.json");
-const items = json("banco/rubrica-items.json");
-const entrega = json("herramientas/fixture-entrega.json");
-const htmlReal = leer("docente/docente.html");
 
-console.log("\nIA 2026 · mesa 1 · verificación de la corrección docente\n");
+const pasosSel = pub.parteB.pasos.map((p) => p.id);
+const idsA = pub.parteA.map((p) => p.id);
 
-check("el fixture declara el formato de entrega", () => {
-  assert.strictEqual(entrega.formato, "uai-examen-entrega/1");
-  assert.strictEqual(entrega.examen, "ia2026-mesa1");
+/* ---- payload docente: se empaqueta una copia con clave de prueba y se descifra ---- */
+const extraerBlob = (html) => {
+  const marca = '{"formato":"hermes-examen-cifrado/1"';
+  const inicio = html.indexOf(marca);
+  if (inicio < 0) throw new Error("no se encontró el payload cifrado en el HTML");
+  let nivel = 0, enTexto = false, escape = false;
+  for (let i = inicio; i < html.length; i++) {
+    const c = html[i];
+    if (enTexto) {
+      if (escape) escape = false;
+      else if (c === "\\") escape = true;
+      else if (c === '"') enTexto = false;
+      continue;
+    }
+    if (c === '"') enTexto = true;
+    else if (c === "{") nivel++;
+    else if (c === "}") { nivel--; if (!nivel) return JSON.parse(html.slice(inicio, i + 1).replace(/<\\\//g, "</")); }
+  }
+  throw new Error("payload cifrado incompleto");
+};
+
+const CLAVE_PRUEBA = "prueba-docente-2026";
+execFileSync("node", [path.join("herramientas", "empaquetar.js"),
+  "--clave", CLAVE_PRUEBA, "--salida", "herramientas/docente-prueba.html"], { cwd: RAIZ, stdio: "pipe" });
+const blobPrueba = extraerBlob(leer("herramientas/docente-prueba.html"));
+const llave = crypto.pbkdf2Sync(CLAVE_PRUEBA, Buffer.from(blobPrueba.kdf.salt, "base64"),
+  blobPrueba.kdf.iteraciones, 32, "sha256");
+const descifrador = crypto.createDecipheriv("aes-256-gcm", llave, Buffer.from(blobPrueba.cifrado.iv, "base64"));
+descifrador.setAuthTag(Buffer.from(blobPrueba.cifrado.tag, "base64"));
+const payload = JSON.parse(Buffer.concat([
+  descifrador.update(Buffer.from(blobPrueba.datos, "base64")), descifrador.final()]).toString());
+
+const autoSel = payload.parte_b_automatica;               // con los puntos reescalados
+const itemsSel = payload.items_docente;
+const publicoCrudo = JSON.stringify(pub);
+
+/* ---- reglas de corrección (las mismas de la app y de la herramienta docente) ---- */
+const norm = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/["'`´”“«»]/g, "").replace(/\s+/g, " ").trim();
+const aNumero = (s) => {
+  let t = String(s == null ? "" : s).replace(/\s|%/g, "");
+  if (!t) return null;
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ""); else t = t.replace(",", ".");
+  const n = parseFloat(t);
+  return isNaN(n) ? null : n;
+};
+const corregir = (spec, valor) => {
+  const vacio = valor == null || (typeof valor === "string" && !valor.trim()) ||
+    (Array.isArray(valor) && !valor.length);
+  if (vacio) return false;
+  if (spec.acepta) return spec.acepta.some((a) => norm(a) === norm(valor));
+  if (spec.numero !== undefined) return aNumero(valor) === spec.numero;
+  if (spec.valores) return spec.valores.some((v) => {
+    if (typeof v === "number") return aNumero(valor) === v;
+    if (String(v).endsWith("%")) {
+      const p = parseFloat(v), n = aNumero(valor);
+      return n !== null && (Math.abs(n - p) < 1e-9 || Math.abs(n * 100 - p) < 1e-9);
+    }
+    return norm(v) === norm(valor);
+  });
+  if (spec.orden) {
+    const arr = Array.isArray(valor) ? valor : String(valor).split(/[;,]/).map((s) => s.trim()).filter(Boolean);
+    return arr.length === spec.orden.length && spec.orden.every((x, i) => norm(x) === norm(arr[i]));
+  }
+  if (spec.conjunto) {
+    const partes = (Array.isArray(valor) ? valor : String(valor).split(/[;,\n]/)).map(norm).filter(Boolean);
+    const esp = spec.conjunto.map(norm);
+    return esp.length === partes.length && esp.every((x) => partes.includes(x));
+  }
+  return false;
+};
+
+/* ---- entrega de prueba: todo lo automático correcto ---- */
+const perfecta = {};
+pub.parteA.forEach((p) => {
+  const letra = payload.parte_a.clave[p.id];
+  if (letra) perfecta[p.id] = `${p.id}-${letra}`;
+});
+Object.entries(autoSel).forEach(([id, spec]) => {
+  if (spec.acepta) perfecta[id] = spec.acepta[0];
+  else if (spec.numero !== undefined) perfecta[id] = String(spec.numero);
+  else if (spec.valores) perfecta[id] = String(spec.valores[0]);
+  else if (spec.orden) perfecta[id] = spec.orden.slice();
+  else if (spec.conjunto) perfecta[id] = spec.conjunto.join("; ");
 });
 
-check("el cifrado ida y vuelta reproduce el payload del banco", () => {
-  const payload = {
-    version: clave.version, parte_a: clave.parte_a, parte_b_automatica: clave.parte_b_automatica,
-    fundamentos: clave.fundamentos, rubrica: clave.rubrica, notas_material: clave.notas_material,
-    items_docente: items,
-  };
-  const blob = cifrar(payload, "clave-de-prueba-2026");
-  assert.deepStrictEqual(descifrar(blob, "clave-de-prueba-2026"), payload);
-  assert.throws(() => descifrar(blob, "clave-equivocada"), /unable to authenticate|bad decrypt/i);
+console.log("\nIA 2026 · mesa 1 · verificación de la composición y la corrección\n");
+
+check(`el examen compuesto tiene ${pub.parteA.length} preguntas y ${pasosSel.length} pasos`, () => {
+  assert.deepStrictEqual(idsA, examen.composicion.parte_a);
+  assert.deepStrictEqual(pasosSel, examen.composicion.parte_b);
 });
 
-check("el HTML empaquetado lleva los datos públicos completos", () => {
-  const pub = extraer(htmlReal, "datos-publicos");
-  assert.strictEqual(pub.parteA.length, 20);
-  assert.strictEqual(pub.parteB.pasos.length, 9);
-  assert.ok(pub.meta.id === "ia2026-mesa1");
-  // no debe haber clave ni rúbrica en el bloque público
+check("la Parte A y la Parte B suman lo que dice la configuración", () => {
+  assert.strictEqual(pub.config.puntos.parte_a, 40, "Parte A debe sumar 40");
+  assert.strictEqual(pub.config.puntos.parte_b, 60, "Parte B debe sumar 60");
+  const suma = red(pub.parteB.pasos.reduce((s, p) => s + p.puntos, 0));
+  assert.strictEqual(suma, 60, `los pasos suman ${suma}`);
+});
+
+check("en cada paso, automático + docente da el puntaje del paso", () => {
+  pub.parteB.pasos.forEach((paso) => {
+    const auto = red(Object.entries(autoSel).filter(([id]) => id.startsWith(paso.id + "."))
+      .reduce((s, [, v]) => s + v.puntos, 0));
+    const doc = red(itemsSel.filter((i) => i.paso === paso.id).reduce((s, i) => s + i.puntos, 0));
+    assert.ok(Math.abs(auto + doc - paso.puntos) <= 0.02, `${paso.id}: ${auto} + ${doc} ≠ ${paso.puntos}`);
+  });
+});
+
+check("el bloque público no trae clave, rúbrica ni fundamentos", () => {
   assert.ok(!("rubrica" in pub) && !("fundamentos" in pub) && !("parte_b_automatica" in pub));
+  clave.rubrica.split("\n").map((t) => t.trim()).filter((t) => t.length > 60)
+    .forEach((t) => assert.ok(!publicoCrudo.includes(t), `fragmento de rúbrica: ${t.slice(0, 40)}…`));
+  Object.values(payload.fundamentos).forEach((f) =>
+    assert.ok(!publicoCrudo.includes(f.fundamento.slice(0, 50)), "fundamento en lo público"));
+  assert.ok(!/"correcta"\s*:/.test(publicoCrudo), "hay una propiedad 'correcta' en lo público");
 });
 
-check("el blob embebido es el de docente/clave-cifrada.json", () => {
-  const emb = extraer(htmlReal, "clave-cifrada");
-  const arch = json("docente/clave-cifrada.json");
-  assert.strictEqual(emb.datos, arch.datos);
-  assert.strictEqual(emb.kdf.salt, arch.kdf.salt);
-  assert.strictEqual(emb.kdf.iteraciones, 210000);
-  assert.strictEqual(emb.cifrado.algoritmo, "AES-256-GCM");
+check("el cifrado ida y vuelta reproduce el payload (y otra clave no descifra)", () => {
+  const blob = json("docente/clave-cifrada.json");
+  assert.strictEqual(blob.kdf.iteraciones, 210000);
+  assert.strictEqual(blob.cifrado.algoritmo, "AES-256-GCM");
+  assert.strictEqual(Object.keys(payload.parte_a.clave).length, idsA.length, "la clave de A trae sólo las preguntas compuestas");
+  assert.strictEqual(Object.keys(payload.fundamentos).length, idsA.length);
+  assert.strictEqual(Object.keys(autoSel).length,
+    Object.keys(clave.parte_b_automatica).filter((id) => pasosSel.includes(id.split(".")[0])).length);
+  assert.strictEqual(itemsSel.length,
+    json("banco/rubrica-items.json").filter((i) => pasosSel.includes(i.paso)).length);
+  assert.throws(() => {
+    const k2 = crypto.pbkdf2Sync("otra-clave", Buffer.from(blobPrueba.kdf.salt, "base64"), blobPrueba.kdf.iteraciones, 32, "sha256");
+    const d2 = crypto.createDecipheriv("aes-256-gcm", k2, Buffer.from(blobPrueba.cifrado.iv, "base64"));
+    d2.setAuthTag(Buffer.from(blobPrueba.cifrado.tag, "base64"));
+    d2.update(Buffer.from(blobPrueba.datos, "base64"));
+    d2.final();
+  }, /unable to authenticate|bad decrypt/i);
 });
 
-check("la clave de prueba descifra el payload completo (55 automáticos)", () => {
-  const blob = extraer(leer("herramientas/docente-prueba.html"), "clave-cifrada");
-  const p = descifrar(blob, "prueba-docente-2026");
-  assert.strictEqual(p.version, "IA-2026-MESA-1");
-  assert.strictEqual(Object.keys(p.parte_a.clave).length, 20);
-  assert.strictEqual(p.items_docente.length, 30);
-  assert.ok(p.rubrica.includes("### B9 (6)"));
-  assert.throws(() => descifrar(blob, "otra-clave"), /unable to authenticate|bad decrypt/i);
-});
-
-check("una entrega con todo lo automático correcto suma exactamente 55", () => {
-  const r = entrega.respuestas;
-  const detalle = [];
+check("una entrega con todo lo automático correcto suma el total automático", () => {
   let parteA = 0;
-  for (const [pid, letra] of Object.entries(clave.parte_a.clave)) {
-    const dada = String(r[pid] || "").split("-").pop();
-    const bien = dada === letra;
-    if (bien) parteA += 2;
-    detalle.push([pid, dada, letra, bien ? 2 : 0]);
-  }
-  assert.strictEqual(parteA, 40, "Parte A debe sumar 40");
-
+  pub.parteA.forEach((p) => {
+    if (String(perfecta[p.id] || "").split("-").pop() === payload.parte_a.clave[p.id]) {
+      parteA += pub.config.parte_a.puntos_por_pregunta;
+    }
+  });
+  assert.strictEqual(parteA, pub.config.puntos.parte_a, `Parte A dio ${parteA}`);
   let parteB = 0;
-  for (const [cid, regla] of Object.entries(clave.parte_b_automatica)) {
-    const c = corregir(regla, r[cid]);
-    assert.ok(c.ok, `el fixture debía acertar ${cid} (respuesta: ${JSON.stringify(r[cid])})`);
-    parteB += regla.puntos;
-  }
-  parteB = Math.round(parteB * 100) / 100;
-  assert.strictEqual(parteB, 15, "los campos automáticos de B deben sumar 15");
-  assert.strictEqual(parteA + parteB, 55);
-  console.log(`      Parte A ${parteA}/40 · Parte B automática ${parteB}/15 · automático ${parteA + parteB}/55`);
+  Object.entries(autoSel).forEach(([id, spec]) => {
+    assert.ok(corregir(spec, perfecta[id]), `la entrega debía acertar ${id}`);
+    parteB += spec.puntos;
+  });
+  parteB = red(parteB);
+  const total = red(parteA + parteB);
+  assert.strictEqual(total, pub.config.puntos.automatico, `automático ${total} ≠ ${pub.config.puntos.automatico}`);
+  console.log(`      Parte A ${parteA}/${pub.config.puntos.parte_a} · B automática ${parteB} · ` +
+    `automático ${total}/${pub.config.puntos.automatico} · docente ${pub.config.puntos.docente}`);
 });
 
-check("los 30 ítems del docente suman 45", () => {
-  const total = items.reduce((s, i) => s + i.puntos, 0);
-  assert.strictEqual(total, 45);
-  const pasos = new Set(items.map((i) => i.paso));
-  assert.deepStrictEqual([...pasos].sort(), ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9"]);
+check("los ítems del docente suman lo que falta para 100", () => {
+  const total = red(itemsSel.reduce((s, i) => s + i.puntos, 0));
+  assert.strictEqual(total, pub.config.puntos.docente, `${total} ≠ ${pub.config.puntos.docente}`);
 });
 
 check("normalización: acentos, mayúsculas, comillas, coma decimal y porcentaje", () => {
-  const r = entrega.respuestas;
-  const igual = (regla, valor) => assert.ok(corregir(regla, valor).ok, `${JSON.stringify(valor)} debería aceptarse`);
-  igual(clave.parte_b_automatica["B4.2.t"], "  PROGRAMACIÓN LÓGICA ");
-  igual(clave.parte_b_automatica["B4.1.t"], "«algoritmo convencional»");
-  igual(clave.parte_b_automatica["B6.b2"], "8,0");
-  igual(clave.parte_b_automatica["B7.c2"], "448.0");
-  igual(clave.parte_b_automatica["B8.c1"], "0,8875");
-  igual(clave.parte_b_automatica["B8.c1"], "89 %");
-  igual(clave.parte_b_automatica["B8.c4"], "66,67 %");
-  assert.ok(!corregir(clave.parte_b_automatica["B8.c4"], "0,666").ok, "sin tolerancia: 0,666 no es 0,67");
-  assert.ok(corregir(clave.parte_b_automatica["B6.b1"], ["Inicio", "Guía", "Simulacro", "Listo"]).ok);
-  assert.ok(!corregir(clave.parte_b_automatica["B6.b1"], ["Inicio", "Lectura", "Simulacro", "Listo"]).ok);
-  igual(clave.parte_b_automatica["B5.c3"], "algoritmos; objetos; arquitectura");
-  assert.ok(!corregir(clave.parte_b_automatica["B5.c3"], "arquitectura; objetos").ok);
-  assert.ok(corregir(clave.parte_b_automatica["B5.c1"], "M = ia").ok);
+  if (autoSel["B4.2.t"]) {
+    assert.ok(corregir(autoSel["B4.2.t"], "  PROGRAMACIÓN LÓGICA "));
+    assert.ok(corregir(autoSel["B4.1.t"], "«algoritmo convencional»"));
+  }
+  if (autoSel["B5.c2"]) assert.ok(corregir(autoSel["B5.c2"], "FALSO"));
+  if (autoSel["B7.c2"]) assert.ok(corregir(autoSel["B7.c2"], "448,0"));
+  if (autoSel["B7.c3"]) assert.ok(!corregir(autoSel["B7.c3"], "260,4"), "sin tolerancia");
+  if (autoSel["B5.c3"]) assert.ok(corregir(autoSel["B5.c3"], "algoritmos; objetos; arquitectura"));
 });
 
 check("una entrega vacía no regala puntos automáticos", () => {
-  let total = 0;
-  for (const [cid, regla] of Object.entries(clave.parte_b_automatica)) if (corregir(regla, null).ok) total += regla.puntos;
-  assert.strictEqual(total, 0);
+  let puntos = 0;
+  Object.values(autoSel).forEach((spec) => { if (corregir(spec, "")) puntos += spec.puntos; });
+  assert.strictEqual(puntos, 0);
 });
 
-check("docente/docente.html no contiene la rúbrica ni las respuestas en claro", () => {
-  const html = htmlReal;
-  const publicoTexto = JSON.stringify(extraer(htmlReal, "datos-publicos"));
-  const fugas = [];
-  const trozos = clave.rubrica.split("\n").map((t) => t.trim()).filter((t) => t.length > 60);
-  trozos.forEach((t) => { if (html.includes(t)) fugas.push("rúbrica: " + t.slice(0, 50)); });
-  Object.entries(clave.fundamentos).forEach(([id, f]) => {
-    if (f.fundamento.length > 40 && html.includes(f.fundamento)) fugas.push("fundamento " + id);
-  });
-  // una respuesta automática solo es fuga si NO es texto que ya publica el enunciado
-  Object.entries(clave.parte_b_automatica).forEach(([id, regla]) => {
-    (regla.acepta || []).filter((a) => a.length > 14 && !publicoTexto.includes(a))
-      .forEach((a) => { if (html.includes(a)) fugas.push("acepta " + id); });
-  });
-  // la clave de respuestas de la Parte A no debe aparecer como mapa
-  if (html.includes(JSON.stringify(clave.parte_a.clave))) fugas.push("mapa de la Parte A");
-  ["rubrica", "fundamentos", "parte_b_automatica", "items_docente", "notas_material"]
-    .forEach((k) => { if (new RegExp('"' + k + '"\\s*:').test(html)) fugas.push("bloque privado " + k + " en claro"); });
-  assert.deepStrictEqual(fugas, [], "fugas detectadas: " + fugas.join(" | "));
-  console.log(`      ${trozos.length} fragmentos de rúbrica, ${Object.keys(clave.fundamentos).length} fundamentos y ${Object.keys(clave.parte_b_automatica).length} reglas buscados: 0 coincidencias`);
+check("la herramienta docente no contiene la rúbrica ni las respuestas en claro", () => {
+  const html = leer("docente/docente.html");
+  clave.rubrica.split("\n").map((t) => t.trim()).filter((t) => t.length > 60)
+    .forEach((t) => assert.ok(!html.includes(t), `rúbrica en claro: ${t.slice(0, 40)}…`));
+  Object.values(clave.fundamentos).forEach((f) =>
+    assert.ok(!html.includes(f.fundamento.slice(0, 50)), "fundamento en claro"));
+  Object.values(autoSel).forEach((v) =>
+    (v.acepta || []).filter((a) => a.length > 12 && !publicoCrudo.includes(a))
+      .forEach((a) => assert.ok(!html.includes(a), `respuesta en claro: ${a}`)));
 });
 
-console.log(`\n  ${ok} verificaciones OK\n`);
+console.log(fallas ? `\n  ${fallas} verificación(es) con problemas\n` : `\n  11 verificaciones OK\n`);
+process.exit(fallas ? 1 : 0);

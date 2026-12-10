@@ -12,10 +12,18 @@
   "privado": {
     "clave": "banco/clave-ia.json"
   },
+  "composicion": {
+    "nota": "Selección de ítems para esta toma. Los IDs salen del compilado del profesor; cambiar la lista y volver a correr el build recompone el examen.",
+    "parte_a": ["A01", "A02", "A03", "A04", "A05", "A09", "A13", "A16", "A19", "A20"],
+    "parte_b": ["B2", "B3", "B4", "B5", "B7"],
+    "puntos_pasos_b": { "B2": 11, "B3": 14, "B4": 12, "B5": 9, "B7": 14 },
+    "puntos_por_pregunta_a": 4,
+    "puntos_parte_b": 60
+  },
   "config": {
     "modo": "cerrada",
     "version_clave": "IA-2026-MESA-1",
-    "duracion_min": 180,
+    "duracion_min": 90,
     "aprobacion_pct": 60,
     "material_permitido": "El TP que entregó el propio alumno y calculadora",
     "ia_permitida": false,
@@ -27,14 +35,14 @@
       "docente": 45
     },
     "parte_a": {
-      "preguntas": 20,
-      "puntos_por_pregunta": 2,
+      "preguntas": 10,
+      "puntos_por_pregunta": 4,
       "descuento_por_error": 0,
       "aleatorizar_opciones": true
     },
     "sugerencia_tiempo": {
-      "parte_a_min": 45,
-      "parte_b_min": 135
+      "parte_a_min": 30,
+      "parte_b_min": 60
     },
     "nota": "Duración, fecha, puntaje de aprobación y política de uso de IA quedan a cargo de la cátedra."
   },

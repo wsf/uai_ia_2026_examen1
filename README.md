@@ -4,10 +4,31 @@ Aplicación web para rendir y corregir el examen final de **Inteligencia Artific
 Universidad Abierta Interamericana (Facultad de Tecnología Informática).
 
 - **Sitio del alumno:** https://wsf.github.io/uai_ia_2026_examen1/
-- **Composición:** Parte A · 20 preguntas de opción múltiple (40 puntos, 2 por acierto, sin
-  descuento) · Parte B · un ejercicio integrador de 9 pasos (60 puntos).
-- **Configuración:** 180 minutos · aprueba con el 60 % · material permitido: el TP del propio alumno
-  y calculadora · asistentes de IA no permitidos.
+- **Composición (simplificada):** Parte A · **10 preguntas** de opción múltiple (40 puntos, 4 por
+  acierto, sin descuento) · Parte B · **5 pasos** del ejercicio integrador (60 puntos): B2 el agente y
+  su entorno, B3 el harness, B4 elegir la técnica, B5 Prolog y B7 la red neuronal.
+- **Configuración:** 90 minutos · aprueba con el 60 % · material permitido: el TP del propio alumno y
+  calculadora · asistentes de IA no permitidos.
+- **Corrección:** 55,27 puntos automáticos (Parte A + campos automáticos de B) y 44,73 del docente.
+
+### Composición configurable
+
+Los ítems que entran y sus puntajes salen de `composicion` en `examenes/ia2026-mesa1.json`; el
+compilado del profesor (`fuentes/`) nunca se toca. Para rearmar el examen alcanza con cambiar las
+listas y volver a correr el build:
+
+```json
+"composicion": {
+  "parte_a": ["A01", "A02", "..."],            // qué preguntas entran
+  "parte_b": ["B2", "B3", "B4", "B5", "B7"],   // qué pasos entran
+  "puntos_pasos_b": {"B2": 11, "B3": 14, "B4": 12, "B5": 9, "B7": 14},
+  "puntos_por_pregunta_a": 4,
+  "puntos_parte_b": 60
+}
+```
+
+El build reescala en bloque los puntajes de la Parte B y, con el mismo factor por paso, los campos
+automáticos y los ítems que corrige el docente; si algo no cuadra, **aborta**.
 
 ## Cómo está armado
 

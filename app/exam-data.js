@@ -16,7 +16,7 @@ window.EXAMEN = {
   "config": {
     "modo": "cerrada",
     "version_clave": "IA-2026-MESA-1",
-    "duracion_min": 180,
+    "duracion_min": 90,
     "aprobacion_pct": 60,
     "material_permitido": "El TP que entregó el propio alumno y calculadora",
     "ia_permitida": false,
@@ -24,18 +24,18 @@ window.EXAMEN = {
     "puntos": {
       "parte_a": 40,
       "parte_b": 60,
-      "automatico": 55,
-      "docente": 45
+      "automatico": 55.27,
+      "docente": 44.73
     },
     "parte_a": {
-      "preguntas": 20,
-      "puntos_por_pregunta": 2,
+      "preguntas": 10,
+      "puntos_por_pregunta": 4,
       "descuento_por_error": 0,
       "aleatorizar_opciones": true
     },
     "sugerencia_tiempo": {
-      "parte_a_min": 45,
-      "parte_b_min": 135
+      "parte_a_min": 30,
+      "parte_b_min": 60
     },
     "nota": "Duración, fecha, puntaje de aprobación y política de uso de IA quedan a cargo de la cátedra."
   },
@@ -334,93 +334,6 @@ window.EXAMEN = {
       ]
     },
     {
-      "id": "A06",
-      "tema": "Programación lógica: consultas con variables",
-      "clase": "Clase 4",
-      "extra": "",
-      "enunciado": "```prolog\ndicta(perez, ia).\ndicta(gomez, redes).\ndicta(perez, logica).\ncursa(ana, ia).\ncursa(ana, redes).\ncursa(leo, logica).\nalumno_de(A, P) :- cursa(A, M), dicta(P, M).\n```\n\n¿Qué soluciones entrega `?- alumno_de(A, perez).` si se piden todas?",
-      "opciones": [
-        {
-          "id": "A06-A",
-          "letra": "A",
-          "texto": "Sólo `A = ana`."
-        },
-        {
-          "id": "A06-B",
-          "letra": "B",
-          "texto": "`A = ana ; A = ana ; A = leo`."
-        },
-        {
-          "id": "A06-C",
-          "letra": "C",
-          "texto": "`false`, porque `A` no tiene un valor asignado."
-        },
-        {
-          "id": "A06-D",
-          "letra": "D",
-          "texto": "`A = ana ; A = leo`."
-        }
-      ]
-    },
-    {
-      "id": "A07",
-      "tema": "Formulación de problemas de búsqueda",
-      "clase": "Clase 5",
-      "extra": "",
-      "enunciado": "Un agente debe planificar en qué orden rendir los finales pendientes respetando correlatividades y usando la menor cantidad de turnos. En cada turno se rinde una materia, y se supone que se aprueba. ¿Qué formulación es correcta?",
-      "opciones": [
-        {
-          "id": "A07-A",
-          "letra": "A",
-          "texto": "Estado: materias aprobadas y turno actual. Acción: rendir una materia habilitada o dejar pasar el turno. Costo: turnos usados."
-        },
-        {
-          "id": "A07-B",
-          "letra": "B",
-          "texto": "Estado: última materia aprobada. Acción: rendir una materia habilitada. Costo: turnos usados."
-        },
-        {
-          "id": "A07-C",
-          "letra": "C",
-          "texto": "Estado: materias aprobadas y turno actual. Acción: rendir cualquier materia pendiente. Costo: turnos usados."
-        },
-        {
-          "id": "A07-D",
-          "letra": "D",
-          "texto": "Estado: materias aprobadas y turno actual. Acción: rendir una materia habilitada. Costo: materias que faltan aprobar."
-        }
-      ]
-    },
-    {
-      "id": "A08",
-      "tema": "Estrategias de búsqueda no informada",
-      "clase": "Clase 5",
-      "extra": "",
-      "enunciado": "Las acciones tienen costos positivos y distintos entre sí. No hay ninguna estimación de la distancia al objetivo. Se necesita garantizar la solución de **menor costo total**. ¿Qué estrategia corresponde?",
-      "opciones": [
-        {
-          "id": "A08-A",
-          "letra": "A",
-          "texto": "Primero en anchura, porque encuentra la solución con menos pasos."
-        },
-        {
-          "id": "A08-B",
-          "letra": "B",
-          "texto": "Primero en profundidad, porque necesita guardar menos nodos en memoria."
-        },
-        {
-          "id": "A08-C",
-          "letra": "C",
-          "texto": "Costo uniforme, porque expande el nodo con menor costo de camino acumulado."
-        },
-        {
-          "id": "A08-D",
-          "letra": "D",
-          "texto": "Profundidad iterativa, porque aumenta el límite hasta alcanzar el objetivo."
-        }
-      ]
-    },
-    {
       "id": "A09",
       "tema": "Estrategias de búsqueda informada",
       "clase": "Clase 6",
@@ -446,93 +359,6 @@ window.EXAMEN = {
           "id": "A09-D",
           "letra": "D",
           "texto": "Voraz: Q. A*: P."
-        }
-      ]
-    },
-    {
-      "id": "A10",
-      "tema": "Búsqueda local y optimización",
-      "clase": "Clase 6",
-      "extra": "",
-      "enunciado": "Un algoritmo de ascensión de colinas arma horarios. Se detuvo en uno con valor 80: todos sus vecinos valen menos. Se sabe que existe otro horario de valor 95. ¿Qué ocurrió y qué conviene probar?",
-      "opciones": [
-        {
-          "id": "A10-A",
-          "letra": "A",
-          "texto": "Está en una meseta; conviene seguir con la misma regla durante más iteraciones."
-        },
-        {
-          "id": "A10-B",
-          "letra": "B",
-          "texto": "Está en un máximo local; conviene usar temple simulado o reiniciar desde otro estado."
-        },
-        {
-          "id": "A10-C",
-          "letra": "C",
-          "texto": "Está en el máximo global; conviene cambiar la función objetivo para que valga 95."
-        },
-        {
-          "id": "A10-D",
-          "letra": "D",
-          "texto": "Está en una cresta; conviene evaluar menos vecinos para acelerar la subida."
-        }
-      ]
-    },
-    {
-      "id": "A11",
-      "tema": "Análisis descriptivo y predictivo",
-      "clase": "Clases 7 y 8",
-      "extra": "",
-      "enunciado": "¿Cuál de estos pedidos de la universidad requiere análisis **predictivo**?",
-      "opciones": [
-        {
-          "id": "A11-A",
-          "letra": "A",
-          "texto": "Calcular el porcentaje de abandono del cuatrimestre anterior por carrera."
-        },
-        {
-          "id": "A11-B",
-          "letra": "B",
-          "texto": "Identificar la materia que tuvo más ausentes en las últimas tres mesas."
-        },
-        {
-          "id": "A11-C",
-          "letra": "C",
-          "texto": "Estimar qué estudiantes de la cursada actual tienen mayor riesgo de abandonar."
-        },
-        {
-          "id": "A11-D",
-          "letra": "D",
-          "texto": "Comparar en un tablero la asistencia promedio de las comisiones de este año."
-        }
-      ]
-    },
-    {
-      "id": "A12",
-      "tema": "Preparación de datos desbalanceados",
-      "clase": "Clases 7 y 8",
-      "extra": "",
-      "enunciado": "En un dataset, sólo el 5 % de los casos pertenece a la clase de interés. El equipo quiere usar SMOTE y obtener una evaluación confiable. ¿Qué procedimiento corresponde?",
-      "opciones": [
-        {
-          "id": "A12-A",
-          "letra": "A",
-          "texto": "Separar entrenamiento y prueba, aplicar SMOTE sólo al entrenamiento y evaluar con la prueba original."
-        },
-        {
-          "id": "A12-B",
-          "letra": "B",
-          "texto": "Aplicar SMOTE a todo el dataset y después separar entrenamiento y prueba con clases equilibradas."
-        },
-        {
-          "id": "A12-C",
-          "letra": "C",
-          "texto": "Separar entrenamiento y prueba, aplicar SMOTE a cada parte y comparar los resultados."
-        },
-        {
-          "id": "A12-D",
-          "letra": "D",
-          "texto": "Entrenar con los datos originales y aplicar SMOTE sólo a la prueba para equilibrar la métrica."
         }
       ]
     },
@@ -566,64 +392,6 @@ window.EXAMEN = {
       ]
     },
     {
-      "id": "A14",
-      "tema": "Neurona artificial y función de activación",
-      "clase": "Clase 10",
-      "extra": "",
-      "enunciado": "Una neurona recibe `x = (2, -1)`, con pesos `w = (0,5; 1,5)`, sesgo `b = 0,8` y activación ReLU. ¿Cuál es su salida?",
-      "opciones": [
-        {
-          "id": "A14-A",
-          "letra": "A",
-          "texto": "0"
-        },
-        {
-          "id": "A14-B",
-          "letra": "B",
-          "texto": "0,3"
-        },
-        {
-          "id": "A14-C",
-          "letra": "C",
-          "texto": "-0,5"
-        },
-        {
-          "id": "A14-D",
-          "letra": "D",
-          "texto": "3,3"
-        }
-      ]
-    },
-    {
-      "id": "A15",
-      "tema": "Entrenamiento de redes neuronales",
-      "clase": "Clase 10",
-      "extra": "",
-      "enunciado": "Durante el entrenamiento de una red multicapa con retropropagación y descenso de gradiente, ¿qué se ajusta a partir del error?",
-      "opciones": [
-        {
-          "id": "A15-A",
-          "letra": "A",
-          "texto": "La cantidad de capas ocultas y de neuronas por capa."
-        },
-        {
-          "id": "A15-B",
-          "letra": "B",
-          "texto": "El tamaño de lote y la cantidad de épocas."
-        },
-        {
-          "id": "A15-C",
-          "letra": "C",
-          "texto": "Los pesos y los sesgos de las conexiones."
-        },
-        {
-          "id": "A15-D",
-          "letra": "D",
-          "texto": "La función de costo y la función de activación."
-        }
-      ]
-    },
-    {
       "id": "A16",
       "tema": "Redes densas con Keras",
       "clase": "Clase 11",
@@ -649,64 +417,6 @@ window.EXAMEN = {
           "id": "A16-D",
           "letra": "D",
           "texto": "47"
-        }
-      ]
-    },
-    {
-      "id": "A17",
-      "tema": "Redes convolucionales",
-      "clase": "Clase 12",
-      "extra": "",
-      "enunciado": "En la clase con CIFAR-10 se comparó una red densa con una convolucional. ¿Qué propiedad explica la ventaja de la convolucional en imágenes?",
-      "opciones": [
-        {
-          "id": "A17-A",
-          "letra": "A",
-          "texto": "Aplana la imagen al comienzo para que cada neurona reciba todos los píxeles."
-        },
-        {
-          "id": "A17-B",
-          "letra": "B",
-          "texto": "Aprende las categorías de las imágenes sin necesitar etiquetas de entrenamiento."
-        },
-        {
-          "id": "A17-C",
-          "letra": "C",
-          "texto": "Aumenta la resolución con pooling para conservar todos los detalles."
-        },
-        {
-          "id": "A17-D",
-          "letra": "D",
-          "texto": "Comparte los pesos de cada filtro y aprovecha la cercanía entre píxeles."
-        }
-      ]
-    },
-    {
-      "id": "A18",
-      "tema": "Ciclo de aprendizaje automático y evaluación",
-      "clase": "Clase 13",
-      "extra": "",
-      "enunciado": "Un equipo usa PyCaret. Cambia la configuración diez veces, mira cada vez el F1 sobre el mismo conjunto de prueba interno (el *holdout* que separa `setup`) e informa el mejor valor. ¿Cuál es el problema y cómo se corrige?",
-      "opciones": [
-        {
-          "id": "A18-A",
-          "letra": "A",
-          "texto": "Se usó F1; hay que repetir las diez pruebas y elegir la de mayor accuracy."
-        },
-        {
-          "id": "A18-B",
-          "letra": "B",
-          "texto": "La prueba se usó para elegir; hay que decidir con validación cruzada y reservarla para el final."
-        },
-        {
-          "id": "A18-C",
-          "letra": "C",
-          "texto": "Faltó `finalize_model`; hay que ejecutarlo antes y medir otra vez sobre la misma prueba."
-        },
-        {
-          "id": "A18-D",
-          "letra": "D",
-          "texto": "No hay problema; el modelo no se entrenó con esos datos y el F1 sigue siendo imparcial."
         }
       ]
     },
@@ -810,41 +520,9 @@ window.EXAMEN = {
     },
     "pasos": [
       {
-        "id": "B1",
-        "titulo": "¿Por qué Brújula es inteligencia artificial?",
-        "puntos": 4,
-        "temas": "concepto de IA, enfoques y usos",
-        "clase": "Clase 1",
-        "extra": "",
-        "bloques": [
-          {
-            "tipo": "campo",
-            "id": "B1.a",
-            "tipo_campo": "texto",
-            "extras": [
-              "80 palabras"
-            ],
-            "puntos": 2,
-            "enunciado": "Definí inteligencia artificial y ubicá a Brújula en uno de los cuatro enfoques vistos en clase. Justificá con un comportamiento concreto del caso.",
-            "cuerpo": []
-          },
-          {
-            "tipo": "campo",
-            "id": "B1.b",
-            "tipo_campo": "texto",
-            "extras": [
-              "80 palabras"
-            ],
-            "puntos": 2,
-            "enunciado": "Nombrá una función de Brújula que **no** necesite IA y otra que sí. Explicá la diferencia.",
-            "cuerpo": []
-          }
-        ]
-      },
-      {
         "id": "B2",
         "titulo": "El agente y su entorno",
-        "puntos": 7,
+        "puntos": 11,
         "temas": "REAS, propiedades del entorno, tipos de agente y aprendizaje",
         "clase": "Clase 2",
         "extra": "",
@@ -940,7 +618,7 @@ window.EXAMEN = {
       {
         "id": "B3",
         "titulo": "El harness y sus artefactos",
-        "puntos": 9,
+        "puntos": 14,
         "temas": "arquitectura y programa del agente",
         "clase": "Clase 2",
         "extra": "— bucle, contexto, memoria, herramientas, permisos y extensibilidad · **Trabajo práctico y sección DeepSeek Harness del portal**",
@@ -1071,7 +749,7 @@ window.EXAMEN = {
       {
         "id": "B4",
         "titulo": "Elegir la técnica adecuada",
-        "puntos": 8,
+        "puntos": 12,
         "temas": "algoritmos convencionales, lógica, búsqueda, aprendizaje automático, redes neuronales y LLM",
         "clase": "Clases 3 a 13 y trabajo práctico",
         "extra": "",
@@ -1148,7 +826,7 @@ window.EXAMEN = {
       {
         "id": "B5",
         "titulo": "Conocimiento simbólico en Prolog",
-        "puntos": 6,
+        "puntos": 9,
         "temas": "hechos, reglas, consultas, recursividad y universo cerrado",
         "clase": "Clases 3 y 4",
         "extra": "",
@@ -1219,115 +897,9 @@ window.EXAMEN = {
         ]
       },
       {
-        "id": "B6",
-        "titulo": "Planificar la preparación del final",
-        "puntos": 5,
-        "temas": "formulación de problemas",
-        "clase": "Clase 5",
-        "extra": "— A* y heurísticas admisibles · **Clase 6**",
-        "bloques": [
-          {
-            "tipo": "parrafo",
-            "md": "Brújula modela la preparación de Julia como un grafo dirigido. El costo está en horas."
-          },
-          {
-            "tipo": "tabla",
-            "headers": [
-              "Desde",
-              "Hasta",
-              "Costo"
-            ],
-            "filas": [
-              [
-                "Inicio",
-                "Lectura",
-                "2"
-              ],
-              [
-                "Inicio",
-                "Guía",
-                "3"
-              ],
-              [
-                "Lectura",
-                "Simulacro",
-                "4"
-              ],
-              [
-                "Guía",
-                "Simulacro",
-                "2"
-              ],
-              [
-                "Lectura",
-                "Listo",
-                "9"
-              ],
-              [
-                "Simulacro",
-                "Listo",
-                "3"
-              ]
-            ]
-          },
-          {
-            "tipo": "tabla",
-            "headers": [
-              "Estado",
-              "Inicio",
-              "Lectura",
-              "Guía",
-              "Simulacro",
-              "Listo"
-            ],
-            "filas": [
-              [
-                "h(n)",
-                "7",
-                "7",
-                "4",
-                "3",
-                "0"
-              ]
-            ]
-          },
-          {
-            "tipo": "campo",
-            "id": "B6.a",
-            "tipo_campo": "texto",
-            "extras": [
-              "60 palabras"
-            ],
-            "puntos": 1.5,
-            "enunciado": "Identificá estado inicial, acciones, test objetivo y costo del camino.",
-            "cuerpo": []
-          },
-          {
-            "tipo": "campo",
-            "id": "B6.b",
-            "tipo_campo": "ordenar y número",
-            "extras": [],
-            "puntos": 2,
-            "enunciado": "Aplicá A*. Indicá el orden en que se expanden los nodos hasta seleccionar `Listo`, inclusive `[B6.b1]`, y el costo de la solución `[B6.b2]`.",
-            "cuerpo": []
-          },
-          {
-            "tipo": "campo",
-            "id": "B6.c",
-            "tipo_campo": "texto",
-            "extras": [
-              "80 palabras"
-            ],
-            "puntos": 1.5,
-            "enunciado": "Si se cambia `h(Guía)` de 4 a 7, ¿qué solución devuelve A* y con qué costo? Explicá la causa.",
-            "cuerpo": []
-          }
-        ]
-      },
-      {
         "id": "B7",
         "titulo": "Armar la red neuronal para las fotos",
-        "puntos": 9,
+        "puntos": 14,
         "temas": "redes neuronales y sobreajuste",
         "clase": "Clase 10 y Unidad 5 del programa",
         "extra": "— Keras · **Clase 11** — CNN con TensorFlow · **Clase 12**",
@@ -1407,170 +979,6 @@ window.EXAMEN = {
             "puntos": 1.5,
             "enunciado": "Después de 40 épocas, la exactitud es 0,98 en entrenamiento y 0,71 en validación. Diagnosticá y proponé dos medidas.",
             "cuerpo": []
-          }
-        ]
-      },
-      {
-        "id": "B8",
-        "titulo": "Proyecto de modelado con PyCaret",
-        "puntos": 6,
-        "temas": "ciclo de aprendizaje automático, pipeline, AutoML y métricas",
-        "clase": "Clase 13",
-        "extra": "— datos y desbalance · **Clases 7 a 9**",
-        "bloques": [
-          {
-            "tipo": "parrafo",
-            "md": "Brújula ofrecerá apoyo a mitad de la cursada. Hay 1.200 registros históricos anonimizados y la etiqueta `necesita_apoyo` (sí o no); el 15 % es «sí». Las columnas son `asistencia`, `entregas_a_tiempo`, `promedio_previo`, `horas_trabajo` y `nota_final_de_la_materia`."
-          },
-          {
-            "tipo": "campo",
-            "id": "B8.a",
-            "tipo_campo": "ordenar",
-            "extras": [],
-            "puntos": 1,
-            "enunciado": "Los 1.200 registros se cargan en `setup`, que reserva el 20 % como prueba interna (*holdout*). No hay otra prueba externa. Ordená el flujo para evaluar sobre ese holdout **antes** de reentrenar con todos los datos: `predict_model` sobre el holdout · `setup` · `save_model` · `compare_models` · `finalize_model` · `tune_model`.",
-            "cuerpo": []
-          },
-          {
-            "tipo": "campo",
-            "id": "B8.b",
-            "tipo_campo": "código y texto",
-            "extras": [
-              "50 palabras"
-            ],
-            "puntos": 1,
-            "enunciado": "Escribí las llamadas a `setup` y `compare_models` para este caso `[B8.b1 · código]`: indicá la etiqueta, la proporción de entrenamiento, la columna que hay que excluir y la métrica para ordenar los modelos. Explicá por qué excluís esa columna `[B8.b2 · texto]`. Se aceptan errores menores de sintaxis.",
-            "cuerpo": []
-          },
-          {
-            "tipo": "campo",
-            "id": "B8.c",
-            "tipo_campo": "cuatro números",
-            "extras": [],
-            "puntos": 2,
-            "enunciado": "El holdout tiene 240 casos. Calculá accuracy `[B8.c1]`, precision `[B8.c2]`, recall `[B8.c3]` y F1 `[B8.c4]` de la clase «sí», con dos decimales.",
-            "cuerpo": [
-              {
-                "tipo": "tabla",
-                "headers": [
-                  "",
-                  "Predicho: sí",
-                  "Predicho: no"
-                ],
-                "filas": [
-                  [
-                    "**Real: sí**",
-                    "27",
-                    "9"
-                  ],
-                  [
-                    "**Real: no**",
-                    "18",
-                    "186"
-                  ]
-                ]
-              }
-            ]
-          },
-          {
-            "tipo": "campo",
-            "id": "B8.d",
-            "tipo_campo": "texto",
-            "extras": [
-              "70 palabras"
-            ],
-            "puntos": 1,
-            "enunciado": "Un modelo que siempre responde «no» acierta el 85 %. ¿Qué métrica priorizarías para ofrecer apoyo y por qué no alcanza con accuracy?",
-            "cuerpo": []
-          },
-          {
-            "tipo": "campo",
-            "id": "B8.e",
-            "tipo_campo": "texto",
-            "extras": [
-              "70 palabras"
-            ],
-            "puntos": 1,
-            "enunciado": "Explicá cómo usaría el harness el modelo guardado: qué entrada recibe, qué devuelve y qué control humano interviene.",
-            "cuerpo": []
-          }
-        ]
-      },
-      {
-        "id": "B9",
-        "titulo": "Comparar Brújula con los agentes del trabajo práctico",
-        "puntos": 6,
-        "temas": "arquitectura, control humano, extensibilidad, colaboración y selección por escenario",
-        "clase": "Trabajo práctico",
-        "extra": "",
-        "bloques": [
-          {
-            "tipo": "parrafo",
-            "md": "Elegí **dos** de las herramientas obligatorias que investigaste: Pi CLI, OpenCode, DeepSeek Harness o Buzz."
-          },
-          {
-            "tipo": "campo",
-            "id": "B9.a",
-            "tipo_campo": "tabla",
-            "extras": [],
-            "puntos": 4,
-            "enunciado": "Compará ambas herramientas con tu diseño. En cada casillero de las herramientas, indicá una característica concreta y la evidencia que la respalda: documentación, prueba o sección de tu TP.",
-            "cuerpo": [
-              {
-                "tipo": "tabla",
-                "headers": [
-                  "Criterio",
-                  "Herramienta 1: ____",
-                  "Herramienta 2: ____",
-                  "Decisión para Brújula"
-                ],
-                "filas": [
-                  [
-                    "Bucle y arquitectura",
-                    "",
-                    "",
-                    ""
-                  ],
-                  [
-                    "Contexto y memoria",
-                    "",
-                    "",
-                    ""
-                  ],
-                  [
-                    "Herramientas y extensibilidad",
-                    "",
-                    "",
-                    ""
-                  ],
-                  [
-                    "Permisos y control humano",
-                    "",
-                    "",
-                    ""
-                  ]
-                ]
-              }
-            ]
-          },
-          {
-            "tipo": "campo",
-            "id": "B9.b",
-            "tipo_campo": "texto",
-            "extras": [
-              "120 palabras"
-            ],
-            "puntos": 2,
-            "enunciado": "¿Sobre cuál de las dos construirías Brújula? Justificá con el caso, reconocé una limitación de tu elección e indicá en qué escenario elegirías la otra.",
-            "cuerpo": []
-          },
-          {
-            "tipo": "parrafo",
-            "md": "**Fin del examen.** Antes de entregar, revisá que los nueve pasos describan un mismo sistema."
-          },
-          {
-            "tipo": "parrafo",
-            "md": "---"
           }
         ]
       }
