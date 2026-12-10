@@ -11,54 +11,53 @@
 | **Telegram** | En la compu: Telegram Web o Telegram de escritorio. En el celular: la app. Con **tu propia cuenta**. |
 | **El link del bot** | https://t.me/uai2026_asartorio_bot |
 | **La clave de acceso** | Te la da la cátedra. **Sin la clave el bot no te contesta.** |
-| **Material permitido** | Tu **TP** y **calculadora**. |
+| **Material permitido** | Nada: el oral es **conceptual**, sin material. |
 
-> **No se permiten asistentes de IA** (ChatGPT, Copilot, Gemini ni ningún otro) durante el examen.
+> **No se permiten asistentes de IA** (ChatGPT, Copilot, Gemini ni ningún otro).
 > Tampoco compartir la clave: cada uno rinde con su propia cuenta.
 
-**Duración: 90 minutos. Se aprueba con el 60 %.** El examen tiene 10 preguntas de opción múltiple (40 puntos) y 5 pasos de un ejercicio integrador (60 puntos).
+**Es un coloquio oral de 5 preguntas** (unos 15 minutos). El resultado es **sobre 10** y es **insumo para el profesor**: no reemplaza la nota del final ni la corrige el bot.
 
 ---
 
 ## 2. Paso a paso
 
 1. **Abrí el link** https://t.me/uai2026_asartorio_bot en la compu (se abre Telegram Web: logueate) o en el celular.
-2. **Mandá la clave de acceso** como **primer mensaje**. Con tocar «Iniciar» no alcanza: el bot necesita que le escribas la clave.
-3. El bot te saluda y te muestra **los exámenes abiertos**. Elegí el tuyo (podés contestar con el número o el nombre).
-4. **Mandá tus datos en un solo mensaje**: apellido y nombre, **legajo** y **comisión**. Sin los tres no arranca.
-5. **Parte A — opción múltiple.** Son 10 preguntas, **una por mensaje**, cada una con su tema y su clase. Contestás con **la letra** de la opción (por ejemplo: `B`). No te dice si acertaste.
-6. **Parte B — ejercicio integrador** (caso Brújula). Son 5 pasos. El bot te pide **todos los campos de un paso en un solo mensaje**; en las tablas, **una línea por fila**. Podés escribir con tus palabras.
-7. **Cierre.** Cuando termines, avisale al profesor. El examen **se cierra con la clave del profesor**: él lo corrige con la rúbrica y te da la nota.
+2. **Mandá la clave** que dicta el profesor en clase, **sola**, como primer mensaje. Con tocar «Iniciar» no alcanza: el bot necesita que le escribas la clave.
+3. El bot te saluda y **arranca el oral**: te pide tus datos en un solo mensaje — apellido y nombre, **legajo** y **comisión** — y, si querés, qué tema te costó más.
+4. **Preguntas conceptuales.** Son 5 preguntas de temas distintos, **una por mensaje**. Contestá **con tus palabras** y, si podés, **con un ejemplo**. Después de cada respuesta el bot te dice sólo «Anotado»: no te dice si acertaste.
+5. **Si una respuesta queda a medias, te repregunta.** Es para ver si entendiste o si acertaste de casualidad: contestá esa repregunta antes de seguir.
+6. **Cierre.** Al terminar te da el **resultado sobre 10**, qué te faltó y **los temas que te conviene repasar**. El informe se lo manda al profesor.
 
 ---
 
 ## 3. Cómo se contesta
 
 - **Un mensaje por respuesta.** No adelantes respuestas de preguntas que todavía no te hizo.
-- **Escribí con tus palabras** en la Parte B: se evalúa el razonamiento, no la redacción.
-- **Si te equivocás**, corregí en el mensaje siguiente, antes de que pase al próximo paso.
-- **Si se corta internet o cerrás el chat**, volvé a escribirle: el bot guarda tu avance y podés seguir donde quedaste.
-- **Si te trabás con una tabla o con el código**, pedile la **web del examen** (https://wsf.github.io/uai_ia_2026_examen1/): tiene los mismos campos con tablas y editores, y lo que entregues ahí se corrige igual.
+- **Con tus palabras y con un ejemplo.** Una definición sin ejemplo no cuenta como completa.
+- **Si te equivocás**, corregí en el mensaje siguiente, antes de que pase a la próxima pregunta.
+- **Si se corta internet o cerrás el chat**, volvé a escribirle: el bot sigue desde donde ibas.
+- **No busques la respuesta en internet**: el oral es para ver qué estudiaste, y las repreguntas lo muestran.
 
 ---
 
-## 4. El oral (para quienes quedaron flojos en el final)
+## 4. Si ya habías empezado el examen escrito
 
-1. Mandá el comando **`/rendir-examenes-ia`** (o escribí «quiero rendir el oral de IA»).
-2. Pasá **nombre, legajo, comisión** y **qué tema te costó más**.
-3. Te hace **5 preguntas de temas distintos**, una por mensaje, y **repregunta** si la respuesta queda a medias. Contestá con tus palabras y **con un ejemplo**.
-4. Al final te da **el resultado sobre 10**, qué te faltó y **los temas a repasar**.
+La cátedra cambió la modalidad: esta mesa se rinde con las **preguntas conceptuales**, no con el examen completo. Si ya habías empezado el otro, mandá estos dos mensajes, uno atrás del otro:
 
-> El oral **es insumo para el profesor**: sirve para ver si estudiaron los temas. **No reemplaza la nota del final** ni la corrige el bot.
+1. `/new`
+2. `/rendir-examenes-ia`
+
+Y arrancás el oral limpio.
 
 ---
 
 ## 5. Reglas
 
 - La **clave de acceso es personal**: no la compartas ni la publiques.
-- **No uses asistentes de IA** durante el examen.
-- **Un examen por vez**: si querés rendir otro, primero cerrá el que estás haciendo.
-- Si algo no funciona, **avisale al profesor**: no abras otro chat ni mandes el examen dos veces.
+- **No uses asistentes de IA** ni busques las respuestas: el oral mide qué estudiaste.
+- **Un coloquio por vez**: si ya habías empezado el examen escrito, mandá `/new` y después `/rendir-examenes-ia`.
+- Si algo no funciona, **avisale al profesor**: no mandes el oral dos veces.
 
 ---
 
@@ -66,13 +65,14 @@
 
 | Qué pasa | Qué hacer |
 |---|---|
-| El bot no contesta nada | Fijate que el **primer mensaje** haya sido la clave de acceso, bien escrita. |
+| El bot no contesta nada | Fijate que el **primer mensaje** haya sido la clave, bien escrita y sola. |
 | Toca «Iniciar» y no pasa nada | Es normal: escribí la **clave** como mensaje. |
+| Escribiste mal la clave | No pasa nada: **escribila otra vez** (bien). El intento fallido no bloquea. |
 | No te toma los datos | Mandá los tres juntos: **apellido y nombre, legajo, comisión**. |
-| Te equivocaste de opción | Corregila en el mensaje siguiente, antes de pasar de pregunta. |
+| Te equivocaste en una respuesta | Corregila en el mensaje siguiente, antes de pasar a la próxima pregunta. |
 | Se cortó la conversación | Escribile de nuevo: sigue desde donde ibas. |
-| No podés con una tabla | Pedile la **web del examen** y entregá desde ahí. |
-| Querés saber la nota | La corrección la hace el profesor: preguntale a él. |
+| Empezaste el examen escrito y ahora es oral | Mandá `/new` y después `/rendir-examenes-ia`. |
+| Querés saber el resultado del final | La corrección la hace el profesor: preguntale a él. |
 
 ---
 
