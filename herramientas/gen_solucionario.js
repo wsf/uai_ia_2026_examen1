@@ -183,7 +183,7 @@ const html = `<!DOCTYPE html>
   ul.opciones li { padding: .12rem .3rem; border-left: 3px solid transparent; }
   ul.opciones li.correcta { border-left-color: #1c6b3a; background: #f2f8f4; font-weight: 600; }
   ul.opciones .letra { font-weight: 700; }
-  .tilde { color: #1c6b3a; font-size: .82rem; font-weight: 700; }
+  .tilde { color: #1c6b3a; font-size: .82rem; font-weight: 700; white-space: nowrap; }
   .solucion { border-left: 3px solid #7a1f2b; background: #faf7f2; padding: .45rem .7rem; margin: .4rem 0 0; font-size: .92rem; }
   .solucion p { margin: .18rem 0; }
   .solucion .fuente { color: #5c554d; font-style: italic; }
