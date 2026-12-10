@@ -345,6 +345,19 @@ details.caso > summary {
 .indice-fila.actual { background: var(--acento-tenue); font-weight: 700; }
 .indice-fila .puntos { font-size: .78rem; color: var(--tinta-suave); font-variant: small-caps; }
 
+/* ---------------------------------------------------- solucionario */
+
+.rubrica-paso {
+  border-left: 3px solid var(--regla);
+  background: #fbfaf6;
+  padding: .6rem .9rem;
+  margin: .6rem 0 1.4rem;
+  font-size: .95rem;
+}
+.rubrica-paso > p:first-child { margin-top: 0; }
+.rubrica-paso table.tabla { font-size: .86rem; }
+.rubrica-paso ul { margin: .4rem 0; }
+
 /* ---------------------------------------------------- avisos */
 
 .aviso { border: 1px solid var(--regla); border-left: 4px solid var(--alerta); background: #fdf8ee; padding: .7rem .9rem; margin: 1rem 0; font-size: .92rem; }

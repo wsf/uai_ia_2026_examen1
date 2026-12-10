@@ -545,6 +545,7 @@
     else if (p.tipo === "B") html = vistaB(p.i);
     else if (p.tipo === "resumen") html = vistaResumen();
     else if (p.tipo === "correccion") html = vistaCorreccion();
+    else if (p.tipo === "solucion") html = vistaSolucionario();
     else html = vistaComprobante();
     cont.innerHTML = html;
     conectar(cont);
@@ -792,6 +793,20 @@
 
     var btnCompleta = raiz.querySelector("#btn-correccion-completa");
     if (btnCompleta) btnCompleta.addEventListener("click", abrirCorreccionCompleta);
+    var btnIrCorr = raiz.querySelector("#btn-ir-correccion");
+    if (btnIrCorr) btnIrCorr.addEventListener("click", function () {
+      if (payload) {
+        if (pantallaCorreccion < 0) { pantallas.push({ tipo: "correccion" }); pantallaCorreccion = pantallas.length - 1; }
+        ir(pantallaCorreccion);
+      } else { abrirDialogoClave("corregir"); }
+    });
+    var btnIrSol = raiz.querySelector("#btn-ir-solucion");
+    if (btnIrSol) btnIrSol.addEventListener("click", function () {
+      if (payload) {
+        if (pantallaSolucion < 0) { pantallas.push({ tipo: "solucion" }); pantallaSolucion = pantallas.length - 1; }
+        ir(pantallaSolucion);
+      } else { abrirDialogoClave("solucionario"); }
+    });
     var btnVolver = raiz.querySelector("#btn-volver-examen");
     if (btnVolver) btnVolver.addEventListener("click", function () {
       ir(estado.entregado ? pantallaComprobante : pantallaResumen);
@@ -906,7 +921,7 @@
 
   function ir(n) {
     if (n < 0 || n >= pantallas.length) return;
-    if (estado.entregado && n !== pantallaComprobante && n !== pantallaCorreccion) {
+    if (estado.entregado && n !== pantallaComprobante && n !== pantallaCorreccion && n !== pantallaSolucion) {
       avisar("El examen ya fue entregado.");
       return;
     }
@@ -919,13 +934,14 @@
     var p = pantallas[estado.pantalla];
     document.getElementById("btn-anterior").disabled = estado.pantalla === 0;
     document.getElementById("btn-siguiente").disabled = estado.pantalla >= pantallas.length - 1 ||
-      estado.entregado || p.tipo === "correccion";
+      estado.entregado || p.tipo === "correccion" || p.tipo === "solucion";
     var medio = document.getElementById("navegacion-medio");
     if (p.tipo === "datos") medio.textContent = "Datos del alumno";
     else if (p.tipo === "A") medio.textContent = "Parte A · pregunta " + (p.i + 1) + " de " + EX.parteA.length;
     else if (p.tipo === "B") medio.textContent = "Parte B · paso " + EX.parteB.pasos[p.i].id + " (" + (p.i + 1) + " de " + EX.parteB.pasos.length + ")";
     else if (p.tipo === "resumen") medio.textContent = "Resumen y entrega";
     else if (p.tipo === "correccion") medio.textContent = "Corrección del intento (clave docente)";
+    else if (p.tipo === "solucion") medio.textContent = "Ejercicios resueltos (clave docente)";
     else medio.textContent = "Comprobante";
   }
 
@@ -1057,6 +1073,8 @@
   var payload = null;              // bloque docente descifrado (sólo en memoria)
   var claveUsada = "";
   var pantallaCorreccion = -1;
+  var pantallaSolucion = -1;
+  var accionClave = "corregir";    // "corregir" o "solucionario"
 
   function b64aBytes(b64) {
     var bin = atob(b64), arr = new Uint8Array(bin.length);
@@ -1206,6 +1224,7 @@
 
     html += "<div class='resumen-bloque no-imprimir'><p><button type='button' class='boton boton-primario' id='btn-correccion-completa'>" +
       "Abrir la corrección completa (rúbrica, puntajes y nota)</button> " +
+      "<button type='button' class='boton' id='btn-ir-solucion'>Ver los ejercicios resueltos</button> " +
       "<button type='button' class='boton' id='btn-volver-examen'>Volver al examen</button></p>" +
       "<p style='font-size:.85rem;color:var(--tinta-suave)'>La corrección completa abre la herramienta docente " +
       "con este intento ya cargado: ahí puntuás los " + fmtPuntos(CFG.puntos.docente) + " restantes, ves el total " +
@@ -1218,6 +1237,74 @@
     return Math.round((CFG.puntos.automatico - CFG.puntos.parte_a) * 100) / 100;
   }
 
+  /** Parte la rúbrica en secciones por paso ("### B2 (7)" …). */
+  function rubricaPorPaso() {
+    var secciones = {};
+    if (!payload || !payload.rubrica) return secciones;
+    payload.rubrica.split(/\n(?=###\s*B\d)/).forEach(function (trozo) {
+      var m = trozo.match(/^###\s*(B\d)/);
+      if (m) secciones[m[1]] = trozo.replace(/^###\s*B\d[^\n]*\n?/, "").trim();
+    });
+    return secciones;
+  }
+
+  function valorEsperado(spec) {
+    if (spec.acepta) return spec.acepta.join(" / ");
+    if (spec.numero !== undefined) return String(spec.numero);
+    if (spec.valores) return spec.valores.join(" / ");
+    if (spec.orden) return spec.orden.join(" → ");
+    if (spec.conjunto) return spec.conjunto.join(", ");
+    return "";
+  }
+
+  function vistaSolucionario() {
+    var rub = rubricaPorPaso();
+    var html = "<h2>Ejercicios resueltos</h2>";
+    html += "<p class='aviso aviso-error'>Material docente: respuestas correctas, fundamentos y rúbrica. " +
+      "No lo compartas con los alumnos.</p>";
+
+    html += "<div class='resumen-bloque'><h3>Parte A · respuestas y fundamentos</h3>" +
+      "<div class='tabla-scroll'><table class='tabla'>" +
+      "<thead><tr><th>#</th><th>Tema · Clase</th><th>Respuesta correcta</th><th>Fundamento</th><th>Fuente</th></tr></thead><tbody>" +
+      EX.parteA.map(function (p) {
+        var letra = (payload.parte_a.clave || {})[p.id] || "";
+        var op = p.opciones.filter(function (o) { return o.id === p.id + "-" + letra; })[0];
+        var f = (payload.fundamentos || {})[p.id] || {};
+        return "<tr><td>" + esc(p.id) + "</td><td>" + enLinea(p.tema) + " · <em>" + esc(p.clase) + "</em></td>" +
+          "<td><strong>" + esc(letra) + "</strong>. " + (op ? enLinea(op.texto) : "") + "</td>" +
+          "<td>" + enLinea(f.fundamento || "") + "</td><td><em>" + esc(f.fuente || "") + "</em></td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+
+    html += "<div class='resumen-bloque'><h3>Parte B · respuestas esperadas y rúbrica</h3>";
+    EX.parteB.pasos.forEach(function (paso) {
+      html += "<h4>Paso " + esc(paso.id) + " · " + enLinea(paso.titulo) + " · " + fmtPuntos(paso.puntos) + "</h4>";
+      var auto = Object.keys(payload.parte_b_automatica || {}).filter(function (id) {
+        return id.indexOf(paso.id + ".") === 0;
+      });
+      if (auto.length) {
+        html += "<div class='tabla-scroll'><table class='tabla'><thead><tr><th>Campo</th>" +
+          "<th>Respuesta esperada</th><th>Puntos</th></tr></thead><tbody>" +
+          auto.map(function (id) {
+            var s = payload.parte_b_automatica[id];
+            return "<tr><td class='campo-id'>" + esc(id) + "</td><td>" + esc(valorEsperado(s)) + "</td><td>" +
+              String(s.puntos).replace(".", ",") + "</td></tr>";
+          }).join("") + "</tbody></table></div>";
+      }
+      if (rub[paso.id]) {
+        html += "<div class='rubrica-paso'>" + md(rub[paso.id]) + "</div>";
+      } else {
+        html += "<p class='aviso'>Este paso no tiene rúbrica en el bloque docente.</p>";
+      }
+    });
+    html += "</div>";
+
+    html += "<div class='resumen-bloque no-imprimir'><p>" +
+      "<button type='button' class='boton' id='btn-volver-examen'>Volver al examen</button> " +
+      "<button type='button' class='boton' onclick='window.print()'>Imprimir / PDF</button> " +
+      "<button type='button' class='boton' id='btn-ir-correccion'>Corregir un intento</button></p></div>";
+    return html;
+  }
+
   function abrirCorreccionCompleta() {
     try {
       localStorage.setItem("correccion:entrega", JSON.stringify(entrega()));
@@ -1226,8 +1313,16 @@
     location.href = "correccion.html";
   }
 
-  function abrirDialogoClave() {
+  function abrirDialogoClave(accion) {
+    accionClave = accion === "solucionario" ? "solucionario" : "corregir";
     var d = document.getElementById("dialogo-clave");
+    var esSolucion = accionClave === "solucionario";
+    document.getElementById("dialogo-clave-titulo").textContent =
+      esSolucion ? "Ejercicios resueltos" : "Corregir el examen";
+    document.getElementById("dialogo-clave-texto").textContent = esSolucion
+      ? "Las respuestas correctas, los fundamentos y la rúbrica los habilita el profesor con su clave docente."
+      : "La corrección la habilita el profesor con su clave docente.";
+    document.getElementById("btn-aceptar-clave").textContent = esSolucion ? "Ver resueltos" : "Corregir";
     document.getElementById("clave-error").classList.add("oculto");
     document.getElementById("clave-espera").classList.add("oculto");
     d.hidden = false;
@@ -1251,11 +1346,19 @@
       claveUsada = clave;
       espera.classList.add("oculto");
       cerrarDialogoClave();
-      if (pantallaCorreccion < 0) {
-        pantallas.push({ tipo: "correccion" });
-        pantallaCorreccion = pantallas.length - 1;
+      if (accionClave === "solucionario") {
+        if (pantallaSolucion < 0) {
+          pantallas.push({ tipo: "solucion" });
+          pantallaSolucion = pantallas.length - 1;
+        }
+        ir(pantallaSolucion);
+      } else {
+        if (pantallaCorreccion < 0) {
+          pantallas.push({ tipo: "correccion" });
+          pantallaCorreccion = pantallas.length - 1;
+        }
+        ir(pantallaCorreccion);
       }
-      ir(pantallaCorreccion);
     }).catch(function () {
       espera.classList.add("oculto");
       err.classList.remove("oculto");
@@ -1269,7 +1372,8 @@
   document.getElementById("btn-indice").addEventListener("click", abrirIndice);
   document.getElementById("btn-cerrar-indice").addEventListener("click", cerrarIndice);
   document.getElementById("btn-resumen").addEventListener("click", function () { ir(pantallaResumen); });
-  document.getElementById("btn-corregir").addEventListener("click", abrirDialogoClave);
+  document.getElementById("btn-corregir").addEventListener("click", function () { abrirDialogoClave("corregir"); });
+  document.getElementById("btn-solucion").addEventListener("click", function () { abrirDialogoClave("solucionario"); });
   document.getElementById("btn-aceptar-clave").addEventListener("click", aceptarClave);
   document.getElementById("btn-cancelar-clave").addEventListener("click", cerrarDialogoClave);
   document.getElementById("clave-docente").addEventListener("keydown", function (ev) {

@@ -30,6 +30,7 @@
     <button type="button" class="boton boton-chico" id="btn-indice" aria-haspopup="dialog">Índice</button>
     <button type="button" class="boton boton-chico" id="btn-resumen">Resumen</button>
     <button type="button" class="boton boton-chico" id="btn-corregir" aria-haspopup="dialog">Corregir</button>
+    <button type="button" class="boton boton-chico" id="btn-solucion" aria-haspopup="dialog">Ver resueltos</button>
   </div>
   <div class="barra-progreso" aria-hidden="true"><span id="progreso-barra"></span></div>
 </header>
@@ -73,7 +74,7 @@
 <div class="dialogo" id="dialogo-clave" role="dialog" aria-modal="true" aria-labelledby="dialogo-clave-titulo" hidden>
   <div class="dialogo-caja">
     <h2 id="dialogo-clave-titulo">Corregir el examen</h2>
-    <p>La corrección la habilita el profesor con su clave docente.</p>
+    <p id="dialogo-clave-texto">La corrección la habilita el profesor con su clave docente.</p>
     <div class="datos">
       <div>
         <label for="clave-docente">Clave docente</label>
