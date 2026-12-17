@@ -230,14 +230,13 @@
     });
     var box = $("#blancos");
     box.hidden = false;
-    if (faltaB.length) {
-      box.className = "aviso fuerte";
-      box.innerHTML = "⚠ <b>No podés entregar todavía.</b> En la Parte B cada ejercicio necesita la opción <b>y</b> el texto. " +
-        "Faltan: <b>" + faltaB.join(", ") + "</b>." + (faltaA.length ? " Además, sin responder en la Parte A: " + faltaA.join(", ") + "." : "");
-    } else if (faltaA.length) {
+    if (faltaB.length || faltaA.length) {
       box.className = "aviso";
-      box.innerHTML = "○ Faltan " + faltaA.length + " respuesta(s) de la Parte A: <b>" + faltaA.join(", ") + "</b>. " +
-        "Podés entregar igual, pero se van a tomar como incorrectas.";
+      var partes = [];
+      if (faltaA.length) partes.push("Parte A sin responder: <b>" + faltaA.join(", ") + "</b>");
+      if (faltaB.length) partes.push("Parte B incompletos (falta la opción o el texto): <b>" + faltaB.join(", ") + "</b>");
+      box.innerHTML = "○ Quedan " + (faltaA.length + faltaB.length) + " ítem(s) sin completar. " + partes.join(" · ") +
+        ". <b>Podés entregar igual</b>: quedan marcados para la revisión del profesor. Los ítems sin responder no suman puntos.";
     } else {
       box.className = "aviso calmo";
       box.innerHTML = "✓ Los " + TOTAL + " ítems están completos.";
