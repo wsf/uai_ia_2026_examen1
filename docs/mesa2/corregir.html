@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrección · Inteligencia Artificial · Mesa 2</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink:#16202b; --muted:#5b6a79; --line:#d6dee7; --brand:#12496b; --brand2:#1d6fa5; --ok:#14683c; --bad:#8c1c2b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f4f6f9; color:var(--ink); font:15px/1.55 -apple-system,system-ui,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 18px; }
+  header { background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; padding:24px 0; }
+  header h1 { margin:0 0 4px; font-size:20px; }
+  header p { margin:0; opacity:.92; font-size:13px; }
+  main { padding:22px 0 60px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; box-shadow:0 1px 2px rgba(16,32,48,.06); }
+  .card h2 { margin:0 0 10px; font-size:17px; color:var(--brand); }
+  .fila { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  input[type=file] { font:inherit; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--brand); background:var(--brand); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--brand); }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f1f6fa; }
+  td.c { text-align:center; }
+  .ok { color:var(--ok); font-weight:700; } .bad { color:var(--bad); font-weight:700; }
+  .nota { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:12px 0; }
+  .nota > div { background:#f6fafd; border:1px solid #d9e8f4; border-radius:10px; padding:10px; text-align:center; }
+  .nota .big { font-size:24px; font-weight:700; color:var(--brand); }
+  .nota .lbl { font-size:12px; color:var(--muted); }
+  .aviso { border-radius:8px; padding:10px 12px; margin:10px 0; }
+  .aviso.fuerte { background:#fdecef; border:1px solid #f3c3cc; color:#7a1f2b; }
+  .aviso.calmo { background:#eef8f1; border:1px solid #bfe3cc; color:#14683c; }
+  .aviso.info { background:#f2f7fb; border:1px solid #d9e8f4; }
+  .exp { background:#fbfcfe; border-left:3px solid var(--brand2); padding:8px 10px; margin:6px 0; font-size:13.5px; }
+  .crit { display:flex; gap:8px; align-items:center; margin:4px 0; }
+  .crit span { flex:1; font-size:13.5px; }
+  .crit input { width:90px; padding:5px 7px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  textarea { width:100%; min-height:52px; padding:7px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:13.5px; }
+  .oculto { display:none; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Corrección · Inteligencia Artificial · Mesa 2</h1>
+  <p>Herramienta docente. Cargá la clave y la entrega del alumno. Nada se publica: todo queda en tu navegador.</p>
+</div></header>
+
+<main class="wrap">
+  <div class="card">
+    <h2>1 · Cargar</h2>
+    <div class="fila">
+      <label>Clave docente (clave-mesa2.json): <input type="file" id="fClave" accept=".json"></label>
+    </div>
+    <div class="fila">
+      <label>Entrega del alumno (.json): <input type="file" id="fEntrega" accept=".json"></label>
+      <span>o pegá el código:</span>
+      <input id="codigo" type="text" placeholder="IA2-..." style="flex:1;min-width:240px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">
+      <button class="ghost" id="btnCodigo">Usar código</button>
+    </div>
+    <div id="msgCarga" class="aviso info">Cargá la clave y una entrega para empezar.</div>
+  </div>
+
+  <div id="panel" class="oculto">
+    <div class="card">
+      <h2>2 · Resultado</h2>
+      <div id="datosAlumno"></div>
+      <div id="resumenNotas" class="nota"></div>
+      <div id="veredicto"></div>
+      <div class="fila">
+        <button class="ghost" id="btnCsv">Exportar CSV</button>
+        <button class="ghost" id="btnImprimir">Imprimir / PDF</button>
+        <button class="ghost" id="btnReset">Reiniciar esta corrección</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Parte A · opción múltiple (4 puntos cada una)</h2>
+      <div class="tabla-scroll"><table id="tablaA"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>4 · Parte B · corrección docente de las explicaciones</h2>
+      <p class="aviso info" id="ayudaB">Cada explicación vale 4 puntos: ubicar el error (1), explicar por qué está mal (1,5) y corregir (1,5). Los campos son editables.</p>
+      <div id="bloquesB"></div>
+      <div class="fila"><button id="btnRecalcular">Recalcular totales</button></div>
+    </div>
+
+    <div class="card">
+      <h2>5 · Desglose por clase</h2>
+      <div class="tabla-scroll"><table id="tablaClases"></table></div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var CLAVE = null, ENTREGA = null, AJUSTES = {};
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function n2(x) { return (Math.round(x * 100) / 100).toFixed(2).replace(".", ","); }
+  function letraDe(valor, id) { return String(valor || "").indexOf(id + "-") === 0 ? String(valor).slice(id.length + 1) : (valor || ""); }
+
+  function leerArchivo(input, cb) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { try { cb(JSON.parse(r.result)); } catch (e) { alert("No pude leer el archivo: " + e.message); } };
+    r.readAsText(f);
+  }
+
+  $("#fClave").addEventListener("change", function () {
+    leerArchivo(this, function (j) {
+      CLAVE = j;
+      $("#msgCarga").className = "aviso calmo";
+      $("#msgCarga").textContent = "✓ Clave cargada (" + (j.version || "") + "). " + (ENTREGA ? "Entrega cargada: calculando…" : "Falta la entrega del alumno.");
+      if (ENTREGA) calcular();
+    });
+  });
+  $("#fEntrega").addEventListener("change", function () {
+    leerArchivo(this, function (j) {
+      ENTREGA = j;
+      $("#msgCarga").className = "aviso calmo";
+      $("#msgCarga").textContent = "✓ Entrega cargada" + (CLAVE ? ": calculando…" : ". Falta la clave docente.");
+      if (CLAVE) calcular();
+    });
+  });
+  $("#btnCodigo").addEventListener("click", function () {
+    var c = $("#codigo").value.trim();
+    if (!c) return;
+    try {
+      var b64 = c.replace(/^IA2-/, "").replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      ENTREGA = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      $("#msgCarga").className = "aviso calmo";
+      $("#msgCarga").textContent = "✓ Entrega leída del código" + (CLAVE ? ": calculando…" : ". Falta la clave docente.");
+      if (CLAVE) calcular();
+    } catch (e) { alert("No pude leer el código: " + e.message); }
+  });
+
+  function valorA(id) {
+    var r = (ENTREGA.parte_a || []).filter(function (x) { return x.id === id; })[0];
+    return r ? letraDe(r.opcion, id) : "";
+  }
+  function valorB(id) {
+    var r = (ENTREGA.parte_b || []).filter(function (x) { return x.id === id; })[0];
+    return { letra: r ? letraDe(r.opcion, id) : "", texto: r ? (r.texto || "") : "" };
+  }
+
+  function calcular() {
+    AJUSTES = {};
+    $("#panel").classList.remove("oculto");
+    var A = CLAVE.parte_a.clave, B = CLAVE.parte_b.clave_opcion, pp = CLAVE.parte_a.puntos_por_pregunta;
+    var puntosA = 0, filasA = "";
+    Object.keys(A).forEach(function (id) {
+      var v = valorA(id), ok = v === A[id];
+      if (ok) puntosA += pp;
+      filasA += "<tr><td>" + id + "</td><td>" + esc((CLAVE.parte_a.fundamentos[id] || {}).fuente || "") + "</td>" +
+        "<td class='c " + (ok ? "ok" : "bad") + "'>" + (v || "—") + "</td><td class='c'>" + A[id] + "</td>" +
+        "<td class='c " + (ok ? "ok" : "bad") + "'>" + (ok ? pp : 0) + "</td>" +
+        "<td>" + esc((CLAVE.parte_a.fundamentos[id] || {}).fundamento || "") + "</td></tr>";
+    });
+    $("#tablaA").innerHTML = "<thead><tr><th>Ítem</th><th>Fuente</th><th class='c'>Alumno</th><th class='c'>Clave</th><th class='c'>Pts</th><th>Fundamento</th></tr></thead><tbody>" + filasA + "</tbody>";
+
+    var puntosB = 0, html = "";
+    Object.keys(B).forEach(function (id, i) {
+      var b = valorB(id), okOp = b.letra === B[id];
+      if (okOp) puntosB += CLAVE.parte_b.puntos_opcion;
+      var esp = (CLAVE.parte_b.esperadas || {})[id] || {};
+      var letras = "";
+      if (b.letra && !okOp && b.texto.trim()) letras = '<div class="aviso info">⚠ La opción marcada no coincide con la clave, pero el texto se corrige igual por su contenido.</div>';
+      if (okOp && !b.texto.trim()) letras = '<div class="aviso info">⚠ La opción es correcta pero no hay texto: los 4 puntos de la explicación quedan en 0.</div>';
+      html += '<div class="card"><h3>' + id + " · " + esc(b.letra ? "opción " + b.letra : "sin opción") +
+        (okOp ? ' <span class="ok">✓ opción correcta (2 pts)</span>' : ' <span class="bad">✗ opción incorrecta (clave ' + B[id] + ')</span>') + "</h3>" +
+        letras +
+        '<div class="exp"><b>Por qué está mal:</b> ' + esc(esp.por_que || "") + "</div>" +
+        '<div class="exp"><b>Corrección esperada:</b> ' + esc(esp.correccion || "") + "</div>" +
+        '<div class="exp"><b>Fuente:</b> ' + esc(esp.fuente || "") + "</div>" +
+        '<p><b>Lo que escribió el alumno:</b></p><div class="exp">' + (b.texto.trim() ? esc(b.texto).replace(/\n/g, "<br>") : "<i>sin texto</i>") + "</div>" +
+        '<div id="crit-' + id + '">' + CLAVE.rubrica.map(function (c, k) {
+          return '<div class="crit"><span>' + esc(c.criterio) + " (máx. " + n2(c.max) + ")</span>" +
+            '<input type="number" step="0.25" min="0" max="' + c.max + '" value="0" data-id="' + id + '" data-c="' + k + '">' +
+            '<span class="hint">0 / ' + n2(c.parcial) + " / " + n2(c.max) + "</span></div>";
+        }).join("") + "</div>" +
+        '<div class="fila"><label>Comentario: <input type="text" data-com="' + id + '" placeholder="observación para el alumno" style="min-width:320px;padding:7px;border:1px solid var(--line);border-radius:6px;font:inherit"></label>' +
+        '<label>Ajuste de la opción: <input type="number" step="0.5" data-ajuste="' + id + '" placeholder="' + (okOp ? "2" : "0") + '" style="width:90px;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit"></label>' +
+        '<span class="hint">si lo cambiás, se guarda el original y el nuevo</span></div>' +
+        '<div class="exp">Puntaje de este ejercicio: <b><span data-pts="' + id + '">' + n2(okOp ? 2 : 0) + "</span></b> / 6</div></div>";
+    });
+    $("#bloquesB").innerHTML = html;
+
+    document.querySelectorAll("#bloquesB input[data-c]").forEach(function (inp) {
+      inp.addEventListener("input", function () { recalcular(); });
+    });
+    document.querySelectorAll("#bloquesB input[data-ajuste]").forEach(function (inp) {
+      inp.addEventListener("input", function () { recalcular(); });
+    });
+
+    $("#datosAlumno").innerHTML = "<b>" + esc(((ENTREGA.alumno || {}).apellido || "") + ", " + ((ENTREGA.alumno || {}).nombre || "")) +
+      "</b> · Legajo " + esc((ENTREGA.alumno || {}).legajo || "—") + " · Comisión " + esc((ENTREGA.alumno || {}).comision || "—") +
+      " · Intento " + esc(ENTREGA.intento || "—") + " · Entregado " + esc(ENTREGA.entregado || "—") +
+      ((ENTREGA.faltantes && (ENTREGA.faltantes.parte_a.length || ENTREGA.faltantes.parte_b.length))
+        ? '<div class="aviso fuerte">Quedaron sin completar: ' + esc(ENTREGA.faltantes.parte_a.concat(ENTREGA.faltantes.parte_b).join(", ")) + "</div>" : "");
+
+    recalcular();
+  }
+
+  function recalcular() {
+    var B = CLAVE.parte_b.clave_opcion, ppA = CLAVE.parte_a.puntos_por_pregunta;
+    var A = CLAVE.parte_a.clave;
+    var puntosA = 0;
+    Object.keys(A).forEach(function (id) { if (valorA(id) === A[id]) puntosA += ppA; });
+    var puntosOp = 0, puntosTx = 0, textosListos = 0, ajustes = {};
+    Object.keys(B).forEach(function (id) {
+      var b = valorB(id), okOp = b.letra === B[id];
+      var base = okOp ? CLAVE.parte_b.puntos_opcion : 0;
+      var aj = document.querySelector('input[data-ajuste="' + id + '"]');
+      var val = aj && aj.value !== "" ? Number(aj.value) : base;
+      if (aj && aj.value !== "" && Number(aj.value) !== base) ajustes[id] = { original: base, nuevo: Number(aj.value) };
+      puntosOp += val;
+      var suma = 0, alguno = false;
+      document.querySelectorAll('input[data-id="' + id + '"][data-c]').forEach(function (inp) {
+        var v = Number(inp.value || 0);
+        if (inp.value !== "" && inp.value !== "0") alguno = true;
+        suma += v;
+      });
+      if (alguno) textosListos++;
+      puntosTx += suma;
+      var el = document.querySelector('[data-pts="' + id + '"]');
+      if (el) el.textContent = n2(val + suma);
+    });
+    var total = puntosA + puntosOp + puntosTx;
+    var textosOk = textosListos === Object.keys(B).length;
+    var aprobTotal = total >= (CLAVE.aprobacion.total || 60);
+    var aprobTextos = puntosTx >= (CLAVE.aprobacion.textos || 16);
+
+    $("#resumenNotas").innerHTML =
+      "<div><div class='big'>" + n2(puntosA) + " / 40</div><div class='lbl'>Parte A (automática)</div></div>" +
+      "<div><div class='big'>" + n2(puntosOp) + " / 20</div><div class='lbl'>Opciones Parte B (automática)</div></div>" +
+      "<div><div class='big'>" + n2(puntosTx) + " / 40</div><div class='lbl'>Explicaciones (docente) · " + textosListos + "/10 corregidas</div></div>" +
+      "<div><div class='big'>" + n2(total) + " / 100</div><div class='lbl'>Total · " + n2(total) + " %</div></div>";
+
+    var veredicto;
+    if (!textosOk) {
+      veredicto = '<div class="aviso info">Faltan corregir explicaciones (' + textosListos + " de 10). El veredicto se calcula cuando estén las 10.</div>";
+    } else if (!aprobTextos) {
+      veredicto = '<div class="aviso fuerte"><b>No aprobado: no alcanza el mínimo en las explicaciones.</b> ' +
+        "Tiene " + n2(puntosTx) + " de los " + CLAVE.aprobacion.textos + " puntos exigidos, aunque el total sea " + n2(total) + ".</div>";
+    } else if (!aprobTotal) {
+      veredicto = '<div class="aviso fuerte"><b>No aprobado.</b> No alcanza los ' + CLAVE.aprobacion.total + " puntos del total (" + n2(total) + ").</div>";
+    } else {
+      veredicto = '<div class="aviso calmo"><b>✓ Aprobado.</b> Cumple las dos condiciones: ' + n2(total) + " puntos y " + n2(puntosTx) + " en las explicaciones.</div>";
+    }
+    if (Object.keys(ajustes).length) {
+      veredicto += '<div class="aviso info"><b>Ajustes manuales registrados:</b> ' +
+        Object.keys(ajustes).map(function (k) { return k + " (original " + n2(ajustes[k].original) + " → " + n2(ajustes[k].nuevo) + ")"; }).join(", ") + "</div>";
+    }
+    $("#veredicto").innerHTML = veredicto;
+
+    var clases = CLAVE.cobertura || {}, filas = "";
+    Object.keys(clases).forEach(function (c) {
+      var ids = clases[c], ok = 0, tot = 0;
+      ids.forEach(function (id) {
+        if (CLAVE.parte_a.clave[id]) { tot += ppA; if (valorA(id) === CLAVE.parte_a.clave[id]) ok += ppA; }
+        else if (B[id]) { tot += 6; var b = valorB(id), op = b.letra === B[id] ? 2 : 0, tx = 0;
+          document.querySelectorAll('input[data-id="' + id + '"][data-c]').forEach(function (i2) { tx += Number(i2.value || 0); });
+          ok += op + tx; }
+      });
+      filas += "<tr><td>" + esc(c) + "</td><td>" + esc(ids.join(", ")) + "</td><td class='c'>" + n2(ok) + " / " + n2(tot) + "</td></tr>";
+    });
+    $("#tablaClases").innerHTML = "<thead><tr><th>Clase</th><th>Ítems</th><th class='c'>Puntaje</th></tr></thead><tbody>" + filas + "</tbody>";
+
+    window.__ultimo = { puntosA: puntosA, puntosOp: puntosOp, puntosTx: puntosTx, total: total,
+      aprobado: textosOk && aprobTotal && aprobTextos, textosOk: textosOk, ajustes: ajustes };
+  }
+
+  $("#btnRecalcular").addEventListener("click", recalcular);
+  $("#btnImprimir").addEventListener("click", function () { window.print(); });
+  $("#btnReset").addEventListener("click", function () { location.reload(); });
+  $("#btnCsv").addEventListener("click", function () {
+    var u = window.__ultimo || {};
+    var head = ["Alumno", "Legajo", "Comision", "Intento", "ParteA", "OpcionesB", "Textos", "Total", "Aprobado", "TextosCorregidos"];
+    var fila = [((ENTREGA.alumno || {}).apellido || "") + ", " + ((ENTREGA.alumno || {}).nombre || ""),
+      (ENTREGA.alumno || {}).legajo || "", (ENTREGA.alumno || {}).comision || "", ENTREGA.intento || "",
+      u.puntosA, u.puntosOp, u.puntosTx, u.total, u.aprobado ? "sí" : "no", u.textosOk ? "sí" : "no"];
+    var csv = [head.join(";"), fila.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(";")].join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "correccion-ia-mesa2-" + ((ENTREGA.alumno || {}).legajo || "s-legajo") + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  });
+})();
+</script>
+</body>
+</html>
