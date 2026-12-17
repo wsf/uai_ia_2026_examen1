@@ -8,7 +8,7 @@
   var EXAM = window.EXAM, cfg = EXAM.config;
   var LS = "ia-mesa2:estado";
   var LETRAS = ["A", "B", "C", "D"];
-  var APP_VERSION = "m2-2";
+  var APP_VERSION = "m2-4";
   var TOTAL = EXAM.parteA.length + EXAM.parteB.length;
   var SECRETO = null;
 
@@ -348,6 +348,44 @@
       : "";
   }
 
+  /* ---------- imprimir (con salida cuando el diálogo está bloqueado) ---------- */
+  function enIframe() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+  }
+  function bajarArchivo(nombre, contenido, tipo) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([contenido], { type: tipo || "text/html;charset=utf-8" }));
+    a.download = nombre;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  function imprimirPagina() {
+    if (!enIframe()) { window.print(); return; }
+    var cuerpo = ($("#comprobante") ? $("#comprobante").outerHTML : "") +
+      ($("#codigoEntrega") && !$("#codigoEntrega").hidden ? $("#codigoEntrega").outerHTML : "") +
+      ($("#cardCorreccion") && !$("#cardCorreccion").hidden ? $("#cardCorreccion").outerHTML : "");
+    var css = "body{font:13px/1.5 Helvetica,Arial,sans-serif;color:#16202b;margin:22px}" +
+      "h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:16px 0 6px;color:#12496b}" +
+      "h3{font-size:13px;margin:12px 0 4px}table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}" +
+      "th,td{border:1px solid #d6dee7;padding:4px 6px;text-align:left}th{background:#f1f6fa}" +
+      "td.c{text-align:center}.ok{color:#14683c;font-weight:700}.bad{color:#8c1c2b;font-weight:700}" +
+      ".nota{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}" +
+      ".nota>div{background:#f6fafd;border:1px solid #d9e8f4;border-radius:8px;padding:8px;text-align:center}" +
+      ".nota .big{font-size:20px;font-weight:700;color:#12496b}.nota .lbl{font-size:11px;color:#5b6a79}" +
+      ".aviso{border-radius:6px;padding:8px 10px;margin:8px 0;background:#f2f7fb;border:1px solid #d9e8f4}" +
+      ".aviso.calmo{background:#eef8f1;border-color:#bfe3cc}.aviso.fuerte{background:#fdecef;border-color:#f3c3cc}" +
+      "code{font-family:ui-monospace,Menlo,monospace;word-break:break-all}" +
+      "@media print{body{margin:12mm}}";
+    var p = estado.payload || armarPayload();
+    var html = "<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><title>" + esc(EXAM.titulo) +
+      "</title><style>" + css + "</style></head><body><h1>" + esc(EXAM.titulo) + "</h1>" + cuerpo + "</body></html>";
+    bajarArchivo("entrega-ia-mesa2-" + ((p.alumno && p.alumno.legajo) || "s-legajo") + ".html", html, "text/html;charset=utf-8");
+    var av = $("#avisoImpresion");
+    if (av) { av.hidden = false; av.textContent = "⚠ El panel de vista previa bloquea el diálogo de impresión. " +
+      "Descargué el documento en HTML: abrilo y usá Imprimir → Guardar como PDF."; }
+    else { window.alert("El panel de vista previa bloquea el diálogo de impresión. Descargué el documento en HTML: abrilo y usá Imprimir → Guardar como PDF."); }
+  }
+
   /* ---------- bloqueo de pegado ---------- */
   var PEGADO_OK = false;
   var CLAVE_PEGADO_HASH = window.CLAVE_PEGADO_HASH || "05a785a3";   // ia2026ia
@@ -464,7 +502,7 @@
         function () { window.prompt("Copiá el código:", c); });
       else window.prompt("Copiá el código:", c);
     });
-    $("#btnImprimir").addEventListener("click", function () { window.print(); });
+    $("#btnImprimir").addEventListener("click", imprimirPagina);
     $("#btnReiniciar").addEventListener("click", function () {
       if (!window.confirm("¿Borrar el borrador de este navegador y empezar un intento nuevo?")) return;
       localStorage.removeItem(LS);
@@ -564,7 +602,7 @@
     html += '<div class="acciones"><button class="btn ghost" id="btnImprimirCorr">Imprimir / PDF</button></div>';
     $("#correccion").innerHTML = html;
     $("#cardCorreccion").hidden = false;
-    var b = $("#btnImprimirCorr"); if (b) b.addEventListener("click", function () { window.print(); });
+    var b = $("#btnImprimirCorr"); if (b) b.addEventListener("click", imprimirPagina);
   }
 
   document.addEventListener("DOMContentLoaded", iniciar);
