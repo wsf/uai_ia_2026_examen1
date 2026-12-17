@@ -8,8 +8,9 @@
   var EXAM = window.EXAM, cfg = EXAM.config;
   var LS = "ia-mesa2:estado";
   var LETRAS = ["A", "B", "C", "D"];
-  var APP_VERSION = "m2-1";
+  var APP_VERSION = "m2-2";
   var TOTAL = EXAM.parteA.length + EXAM.parteB.length;
+  var SECRETO = null;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -289,16 +290,20 @@
 
   function confirmar() {
     var p = armarPayload();
-    if (p.faltantes.parte_b.length) {
-      window.alert("No podés entregar: en la Parte B cada ejercicio necesita la opción y el texto.\n\nFaltan: " +
-        p.faltantes.parte_b.join(", "));
-      pintarResumen(); return;
-    }
-    if (p.faltantes.parte_a.length) {
-      if (!window.confirm("Faltan " + p.faltantes.parte_a.length + " respuesta(s) de la Parte A: " +
-        p.faltantes.parte_a.join(", ") + ".\n\n¿Confirmás la entrega igual?")) { pintarResumen(); return; }
+    var faltan = p.faltantes.parte_a.concat(p.faltantes.parte_b);
+    if (faltan.length) {
+      var detalle = "";
+      if (p.faltantes.parte_a.length) detalle += "\n· Parte A sin responder: " + p.faltantes.parte_a.join(", ");
+      if (p.faltantes.parte_b.length) detalle += "\n· Parte B incompletos (falta la opción o el texto): " + p.faltantes.parte_b.join(", ");
+      if (!window.confirm("Quedan " + faltan.length + " ítem(s) sin completar:" + detalle +
+        "\n\nSe entrega igual y quedan marcados para la revisión del profesor. ¿Confirmás la entrega?")) {
+        pintarResumen(); return;
+      }
     }
     cerrar(p);
+    /* al confirmar, se pide la clave y se muestra la corrección */
+    var el = $("#claveDocente");
+    if (el) { try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} el.focus(); }
   }
 
   function entregarPorTiempo() {
@@ -346,7 +351,7 @@
 
   /* ---------- bloqueo de pegado ---------- */
   var PEGADO_OK = false;
-  var CLAVE_PEGADO_HASH = window.CLAVE_PEGADO_HASH || "05a785a3";
+  var CLAVE_PEGADO_HASH = window.CLAVE_PEGADO_HASH || "05a785a3";   // ia2026ia
   function hashPegado(t) {
     var h = 5381;
     for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
@@ -441,6 +446,8 @@
       vista("portada");
     });
     $("#btnResumen").addEventListener("click", function () { vista("resumen"); pintarResumen(); });
+    $("#btnDesbloquear").addEventListener("click", intentarDesbloqueo);
+    $("#claveDocente").addEventListener("keydown", function (e) { if (e.key === "Enter") intentarDesbloqueo(); });
     $("#btnVolverExamen").addEventListener("click", function () { vista("examen"); });
     $("#btnConfirmar").addEventListener("click", confirmar);
     $("#btnDescargarJson").addEventListener("click", function () {
@@ -464,6 +471,101 @@
       localStorage.removeItem(LS);
       location.reload();
     });
+  }
+
+  /* ---------- corrección con la clave docente ---------- */
+  function b64bytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function desbloquear(clave) {
+    if (!window.crypto || !window.crypto.subtle) {
+      return Promise.reject(new Error("Este navegador no permite descifrar en este contexto (necesita https o localhost)."));
+    }
+    return fetch("clave-cifrada.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("No pude leer la clave cifrada."); return r.json(); })
+      .then(function (blob) {
+        var enc = new TextEncoder();
+        return crypto.subtle.importKey("raw", enc.encode(clave), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+          return crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: b64bytes(blob.salt), iterations: blob.iter, hash: "SHA-256" },
+            base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        }).then(function (k) {
+          var ct = b64bytes(blob.ct), tag = b64bytes(blob.tag), j = new Uint8Array(ct.length + tag.length);
+          j.set(ct); j.set(tag, ct.length);
+          return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64bytes(blob.iv), tagLength: 128 }, k, j);
+        }).then(function (plano) { return JSON.parse(new TextDecoder().decode(plano)); });
+      })
+      .catch(function (e) {
+        throw new Error(e && e.name === "OperationError" ? "Clave docente incorrecta." : (e.message || "No pude desbloquear."));
+      });
+  }
+
+  function intentarDesbloqueo() {
+    var clave = $("#claveDocente").value, msg = $("#gateMsg");
+    if (!clave) { msg.className = "hint aviso-rojo"; msg.textContent = "Ingresá la clave docente."; return; }
+    msg.className = "hint"; msg.textContent = "Verificando…";
+    desbloquear(clave).then(function (sec) {
+      SECRETO = sec;
+      $("#claveDocente").value = "";
+      msg.className = "hint"; msg.textContent = "✓ Clave correcta.";
+      $("#cardClave").hidden = true;
+      pintarCorreccion(estado.payload || armarPayload());
+    }).catch(function (e) {
+      msg.className = "hint aviso-rojo";
+      msg.textContent = "✗ " + (e.message || "No pude desbloquear.");
+    });
+  }
+
+  function pintarCorreccion(p) {
+    var A = EXAM.parteA.map(function (q) {
+      var alumno = (p.parte_a.filter(function (x) { return x.id === q.id; })[0] || {}).opcion || "";
+      alumno = String(alumno).indexOf(q.id + "-") === 0 ? String(alumno).slice(q.id.length + 1) : alumno;
+      var correcta = (SECRETO.parte_a.clave || {})[q.id] || "";
+      return { id: q.id, tema: q.tema, clase: q.clase, alumno: alumno, correcta: correcta, ok: alumno === correcta,
+               fuente: ((SECRETO.parte_a.fundamentos || {})[q.id] || {}).fundamento || "" };
+    });
+    var B = EXAM.parteB.map(function (b) {
+      var r = p.parte_b.filter(function (x) { return x.id === b.id; })[0] || {};
+      var alumno = String(r.opcion || "");
+      alumno = alumno.indexOf(b.id + "-") === 0 ? alumno.slice(b.id.length + 1) : alumno;
+      var correcta = (SECRETO.parte_b.clave_opcion || {})[b.id] || "";
+      return { id: b.id, tema: b.tema, clase: b.clase, alumno: alumno, correcta: correcta, ok: alumno === correcta,
+               texto: r.texto || "" };
+    });
+    var puntosA = A.filter(function (d) { return d.ok; }).length * 4;
+    var puntosB = B.filter(function (d) { return d.ok; }).length * 2;
+    var html = '<div class="nota">' +
+      "<div><div class=\"big\">" + puntosA + " / 40</div><div class=\"lbl\">Parte A</div></div>" +
+      "<div><div class=\"big\">" + puntosB + " / 20</div><div class=\"lbl\">Opciones Parte B</div></div>" +
+      "<div><div class=\"big\">" + (puntosA + puntosB) + " / 60</div><div class=\"lbl\">Automático</div></div>" +
+      "<div><div class=\"big\">— / 40</div><div class=\"lbl\">Explicaciones (las corrige el profesor)</div></div>" +
+      "</div>";
+    html += '<div class="aviso info">El total sobre 100 y el veredicto se cierran cuando el profesor corrija las 10 explicaciones. ' +
+      "Para aprobar hacen falta 60 puntos y al menos 16 de los 40 puntos de las explicaciones.</div>";
+    html += "<h3>Parte A</h3><div class=\"tabla-scroll\"><table class=\"tabla\"><thead><tr><th>#</th><th>Ítem</th><th>Tema</th>" +
+      "<th class='c'>Tu respuesta</th><th class='c'>Clave</th><th class='c'>Resultado</th><th>Fundamento</th></tr></thead><tbody>" +
+      A.map(function (d, i) {
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(d.id) + "</td><td>" + esc(d.tema) + "</td>" +
+          "<td class='c'>" + (d.alumno || "—") + "</td><td class='c'>" + esc(d.correcta) + "</td>" +
+          "<td class='c " + (d.ok ? "ok" : "bad") + "'>" + (!d.alumno ? "en blanco" : (d.ok ? "✓ acierto" : "✗ error")) + "</td>" +
+          "<td>" + esc(d.fuente) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    html += "<h3>Parte B · opción</h3><div class=\"tabla-scroll\"><table class=\"tabla\"><thead><tr><th>#</th><th>Ítem</th><th>Tema</th>" +
+      "<th class='c'>Tu opción</th><th class='c'>Clave</th><th class='c'>Resultado</th><th class='c'>Texto</th></tr></thead><tbody>" +
+      B.map(function (d, i) {
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(d.id) + "</td><td>" + esc(d.tema) + "</td>" +
+          "<td class='c'>" + (d.alumno || "—") + "</td><td class='c'>" + esc(d.correcta) + "</td>" +
+          "<td class='c " + (d.ok ? "ok" : "bad") + "'>" + (!d.alumno ? "en blanco" : (d.ok ? "✓ 2 pts" : "✗ 0")) + "</td>" +
+          "<td class='c'>" + (d.texto.replace(/\s+/g, "").length ? "escrito" : "sin texto") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    var faltan = (p.faltantes.parte_a || []).concat(p.faltantes.parte_b || []);
+    if (faltan.length) html += '<div class="aviso fuerte">Quedaron sin completar: <b>' + esc(faltan.join(", ")) + "</b>.</div>";
+    html += '<div class="acciones"><button class="btn ghost" id="btnImprimirCorr">Imprimir / PDF</button></div>';
+    $("#correccion").innerHTML = html;
+    $("#cardCorreccion").hidden = false;
+    var b = $("#btnImprimirCorr"); if (b) b.addEventListener("click", function () { window.print(); });
   }
 
   document.addEventListener("DOMContentLoaded", iniciar);
